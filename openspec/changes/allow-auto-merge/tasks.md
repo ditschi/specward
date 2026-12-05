@@ -26,7 +26,7 @@ merges). Code owner review on the protected paths needs the human in either case
 
 ## 0. Setup
 
-- [ ] **0.1 Branch.** `agent/allow-auto-merge` from `origin/main` (after this plan PR is merged and
+- [x] **0.1 Branch.** `agent/allow-auto-merge` from `origin/main` (after this plan PR is merged and
   `trace.lock` carries the accepted R-FLOW-03, S-FLOW-03a, S-FLOW-03b).
   Done: `just check` green.
 
@@ -111,11 +111,11 @@ merges). Code owner review on the protected paths needs the human in either case
 ## Handoff
 
 <!-- specward:handoff -->
-status: planned (2026-12-05), plan PR open, waiting for `specward accept allow-auto-merge`
-last card: none
+status: executing (2026-12-06), branch agent/allow-auto-merge
+last card: 0.1
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`; estimate ~100–120 changed doc/config/spec lines outside this folder
-gates: `uv run specward check` green on the plan branch
+gates: `just check` green after card 0.1
 
 readiness probe (subagent, 2026-12-05), findings fixed in the plan:
 - Code owner review with 0 approvals: docs silent (rulesets, about code owners, auto-merge pages);
