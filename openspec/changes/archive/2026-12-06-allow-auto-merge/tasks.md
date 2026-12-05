@@ -102,7 +102,7 @@ merges). Code owner review on the protected paths needs the human in either case
   `openspec/changes/archive/<date>-allow-auto-merge/`.
   Done: `uv run specward check` ends with `0 in active changes (0 accepted)` and reports every spec
   scenario accepted; `git diff origin/main -- openspec/trace.lock` is empty.
-- [ ] **3.2 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
+- [x] **3.2 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
   self-review), fix confirmed findings, `git fetch && git rebase origin/main`, `just check`, open
   the implementation PR. The body names file and section for S-FLOW-03a and S-FLOW-03b, lists the
   decision entries for the decision review, and lists the human steps: tick both scenarios,
@@ -111,11 +111,11 @@ merges). Code owner review on the protected paths needs the human in either case
 ## Handoff
 
 <!-- specward:handoff -->
-status: executing (2026-12-06), branch agent/allow-auto-merge
-last card: 3.1
+status: implemented (2026-12-06), PR open, waiting for the human: tick S-FLOW-03a/b, approve, merge, then `just ruleset`
+last card: 3.2
 tests: none in this change (`VERIFY: manual`)
-lines: 0 in `src/specward/`; estimate ~100–120 changed doc/config/spec lines outside this folder
-gates: `just check` green after card 3.1
+lines: 0 in `src/specward/`; 76 added, 21 removed doc/config/spec lines outside the change folder
+gates: `just check` green after card 3.2 (self-review: no findings)
 
 readiness probe (subagent, 2026-12-05), findings fixed in the plan:
 - Code owner review with 0 approvals: docs silent (rulesets, about code owners, auto-merge pages);
