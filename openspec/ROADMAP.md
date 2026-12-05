@@ -218,6 +218,10 @@ justfile recipes, CI job, runner config (e.g. nextest JUnit path), extracted fro
 (Python from #4, Rust from #7). Built as a Copier template from the first pack, because the pinned
 specward tag in `ci.yml` and the AGENTS snippet change with every release (DESIGN §7); projects
 use `uvx copier copy`/`copier update`, Copier is no specward dependency.
+- `packs/common` AGENTS snippet also carries the test-efficiency rules from GuardedSleep
+  (AGENTS.md §10.1–10.3, PR ditschi/GuardedSleep#153): scoped tests while iterating and one full
+  run after the last edit; deadlines on long commands, no polling loops; `git fetch && git rebase
+  origin/main` right before the PR, then only the fast checks; do not wait on CI.
 
 ## Later
 - GuardedSleep (Rust workspace, Android Kotlin, web TS) adopts specward; needs its own migration
