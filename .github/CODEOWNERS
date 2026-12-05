@@ -1,0 +1,12 @@
+# Protected paths, see docs/design/DESIGN.md §4: a code owner (the human) must review changes here.
+/.github/ @ditschi
+/justfile @ditschi
+/pyproject.toml @ditschi
+/.pre-commit-config.yaml @ditschi
+/AGENTS.md @ditschi
+/.claude/ @ditschi
+/openspec/specs/ @ditschi
+/openspec/trace.lock @ditschi
+/.aihealth.toml @ditschi
+/.aihealth-allow @ditschi
+/tools/health_gate.py @ditschi

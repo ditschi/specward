@@ -32,7 +32,7 @@ merges). Code owner review on the protected paths needs the human in either case
 
 ## 1. GitHub config
 
-- [ ] **1.1 CODEOWNERS and ruleset.** New `.github/CODEOWNERS`: one comment line naming DESIGN §4,
+- [x] **1.1 CODEOWNERS and ruleset.** New `.github/CODEOWNERS`: one comment line naming DESIGN §4,
   then one line per path, owner `@ditschi`, anchored with a leading `/`, directories with a
   trailing `/`: `/.github/`, `/justfile`, `/pyproject.toml`, `/.pre-commit-config.yaml`,
   `/AGENTS.md`, `/.claude/`, `/openspec/specs/`, `/openspec/trace.lock`, `/.aihealth.toml`,
@@ -112,10 +112,10 @@ merges). Code owner review on the protected paths needs the human in either case
 
 <!-- specward:handoff -->
 status: executing (2026-12-06), branch agent/allow-auto-merge
-last card: 0.1
+last card: 1.1
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`; estimate ~100–120 changed doc/config/spec lines outside this folder
-gates: `just check` green after card 0.1
+gates: `just check` green after card 1.1
 
 readiness probe (subagent, 2026-12-05), findings fixed in the plan:
 - Code owner review with 0 approvals: docs silent (rulesets, about code owners, auto-merge pages);
