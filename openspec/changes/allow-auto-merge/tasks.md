@@ -84,7 +84,7 @@ merges). Code owner review on the protected paths needs the human in either case
   ruleset is met (the human's merge, or auto-merge set by the agent under S-FLOW-03b)".
   Done: `grep -n "only the human merges\|merge → GitHub after approval\|never merge" docs/design/DESIGN.md
   docs/cli.md` prints nothing; `just check` green.
-- [ ] **2.3 ROADMAP and HANDOFF.** `openspec/ROADMAP.md` §8: mark done (one line, PR number once
+- [x] **2.3 ROADMAP and HANDOFF.** `openspec/ROADMAP.md` §8: mark done (one line, PR number once
   known) and keep the decisions; Language packs bullet on the ruleset/CODEOWNERS template: add that
   the "auto-merge without review" answer needs (a) a live test that code owner review holds with
   0 approvals for a PR by the agent account, before the template offers it (Q1), (b) a way for
@@ -112,10 +112,10 @@ merges). Code owner review on the protected paths needs the human in either case
 
 <!-- specward:handoff -->
 status: executing (2026-12-06), branch agent/allow-auto-merge
-last card: 2.2
+last card: 2.3
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`; estimate ~100–120 changed doc/config/spec lines outside this folder
-gates: `just check` green after card 2.2
+gates: `just check` green after card 2.3
 
 readiness probe (subagent, 2026-12-05), findings fixed in the plan:
 - Code owner review with 0 approvals: docs silent (rulesets, about code owners, auto-merge pages);
@@ -146,6 +146,7 @@ decisions (planning session, reversible):
 - D5 [two-way] AGENTS.md wording to fit ≤ 6 lines — chose to drop the CODEOWNERS and ruleset file names and say "the code owner"; alternatives: 8 lines with file names; why: the card caps the paragraph at 6 lines and DESIGN §4 names the files.
 - D6 [two-way] DESIGN §4 Private repos wording — chose "never approve, no direct merge, never push `main`"; alternatives: "never merge directly" as in the card text; why: the card's done grep for "never merge" must print nothing.
 - D7 [two-way] DESIGN §4 CODEOWNERS/Q1 text placement — chose to put it inside the existing Ruleset paragraph, and the §7 CODEOWNERS line right after the AGENTS.md line; alternatives: a separate paragraph or a later position; why: fewest new blocks, the card asked to extend the paragraph.
+- D8 [two-way] ROADMAP §8 heading and HANDOFF step wording — chose heading "done" with the PR number left as a placeholder in words, and HANDOFF step 11 appended after step 10; alternatives: fill in a PR number; why: the PR number is unknown before the PR exists and a later edit would add a push.
 
 answered by the human in the planning grill (2026-12-05):
 - Q1 [one-way] Code owner review with 0 approvals is unverified — go ahead as planned; DESIGN §4
