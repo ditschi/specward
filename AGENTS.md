@@ -40,8 +40,13 @@ Everything in this repo is English: code, comments, commits, docs, specs.
 
 ## Git
 - Agents commit and push only on `agent/*` branches. Never push `main`, tags, or force-push.
-  Agents never merge or approve PRs; opening a PR is fine. The user approves and merges to `main`
-  (ruleset `.github/rulesets/main.json`: 1 approval of the last push + green `check`).
+  Agents never approve PRs and do not merge directly; opening a PR is fine. After the decision review
+  the agent may run `gh pr merge <n> --auto --merge` when every condition of S-FLOW-03b holds (all
+  decisions `— confirmed`/`— changed`, `open questions: none`, and `specward check --base
+  origin/main --summary <file>` after `git fetch` on the pushed head shows `none` for existing test
+  files with deleted lines and for manual scenarios); after `--auto` no push unless `gh pr merge
+  <n> --disable-auto` came first. The ruleset decides when GitHub merges (1 approval of the last
+  push + green `check`; protected paths need the code owner).
 - Agents act as the machine account `ditschi-agent` (`GH_TOKEN` and SSH key set in
   `~/.claude/settings.json`). Never use or look for the human's credentials (`gh auth`,
   `~/.config/gh`, keyring, SSH agent).

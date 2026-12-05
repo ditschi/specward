@@ -46,7 +46,7 @@ merges). Code owner review on the protected paths needs the human in either case
 
 ## 2. Docs
 
-- [ ] **2.1 AGENTS.md.** "Git" section: replace "Agents never merge or approve PRs; … green
+- [x] **2.1 AGENTS.md.** "Git" section: replace "Agents never merge or approve PRs; … green
   `check`)." with: agents never approve and never merge directly; after the decision review of a
   run, the agent may run `gh pr merge <n> --auto --merge` when every condition of S-FLOW-03b holds
   (all decision entries `— confirmed`/`— changed`,
@@ -112,10 +112,10 @@ merges). Code owner review on the protected paths needs the human in either case
 
 <!-- specward:handoff -->
 status: executing (2026-12-06), branch agent/allow-auto-merge
-last card: 1.1
+last card: 2.1
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`; estimate ~100–120 changed doc/config/spec lines outside this folder
-gates: `just check` green after card 1.1
+gates: `just check` green after card 2.1
 
 readiness probe (subagent, 2026-12-05), findings fixed in the plan:
 - Code owner review with 0 approvals: docs silent (rulesets, about code owners, auto-merge pages);
@@ -142,6 +142,8 @@ decisions (planning session, reversible):
 - D3 [two-way] Dependency lock files (`uv.lock`) are not code-owned here — chose to note them for
   the pack template; alternatives: own `/uv.lock` now; why: specward keeps one required approval,
   so the gap only exists in no-review projects, which get their files from the pack. — confirmed
+- D4 [two-way] CODEOWNERS header comment — chose one line naming DESIGN §4 and the purpose; alternatives: no comment, longer prose; why: the plan asked for one comment line naming §4.
+- D5 [two-way] AGENTS.md wording to fit ≤ 6 lines — chose to drop the CODEOWNERS and ruleset file names and say "the code owner"; alternatives: 8 lines with file names; why: the card caps the paragraph at 6 lines and DESIGN §4 names the files.
 
 answered by the human in the planning grill (2026-12-05):
 - Q1 [one-way] Code owner review with 0 approvals is unverified — go ahead as planned; DESIGN §4
