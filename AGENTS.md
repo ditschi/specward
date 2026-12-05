@@ -32,6 +32,11 @@ Everything in this repo is English: code, comments, commits, docs, specs.
 - Before opening a PR, review the whole branch diff (`git diff origin/main...HEAD`) for real bugs
   with the `code-review` skill (without it: a careful self-review). Fix confirmed findings (red
   test first) and list anything left open in the PR body.
+- Right before opening a PR, after the last edit: `git fetch && git rebase origin/main`, then
+  `just check`. CI tests the PR merged with current `main`, so a stale branch fails there. If
+  `main` itself is red, say so in the PR body instead of waiting.
+- After opening a PR, do not wait for or poll CI; start the next step. CI failures are fixed
+  later on the same branch (auto-fix). Iterate with `just test -k <expr>`, not repeated `just check`.
 
 ## Git
 - Agents commit and push only on `agent/*` branches. Never push `main`, tags, or force-push.

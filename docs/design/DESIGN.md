@@ -186,7 +186,9 @@ scenario between files (archive) does not change its entry.
   (plan PR rule), and every lock entry added, changed or removed must belong to a change folder
   the PR touches.
 
-**With `--junit PATH`** (CI runs the tests in the same job, so the report is fresh by construction).
+**With `--junit PATH`** (CI runs the tests in the same job, so the report is fresh by construction;
+on a PR it tests the merge ref, so a stale branch cannot pass. That CI run is the authoritative proof;
+a local `just check` is a pre-flight, and a scoped run's report is no proof: missing scenarios fail).
 PATH is a JUnit report or a directory: every `*.xml` file under it (recursively, case-sensitive)
 is read as a JUnit report and the test cases are merged, so every XML file there must be a report
 (Gradle writes one per test class). The test proof is language-generic:
@@ -275,3 +277,4 @@ these files by hand.
 | Example-row count check, `art:` / `kind:` front matter | a concrete failure it would have caught |
 | Code health gate files (`.aihealth.toml`, `.aihealth-allow`, `tools/health_gate.py`) in `PROTECTED` | an agent edited the gate |
 | Ratchet code health gate (no new or worsened finding, count not above the merge base) | a repo with findings adopts the strict v1 standard |
+| Proof across runs: "affected scenarios" mode or a proof cache keyed by the tree hash of the test inputs (GuardedSleep test-efficiency analysis, 2026-12-05) | a specward project's full CI test run takes over ~15 min, or its CI path-filters test jobs |
