@@ -96,7 +96,7 @@ merges). Code owner review on the protected paths needs the human in either case
 
 ## 3. Archive, review, PR
 
-- [ ] **3.1 Archive.** In `openspec/specs/workflow/spec.md`, replace R-FLOW-03 (heading,
+- [x] **3.1 Archive.** In `openspec/specs/workflow/spec.md`, replace R-FLOW-03 (heading,
   requirement text, S-FLOW-03a) with the MODIFIED version from this change's delta, including
   S-FLOW-03b, hash-equal; `git mv` the folder to
   `openspec/changes/archive/<date>-allow-auto-merge/`.
@@ -112,10 +112,10 @@ merges). Code owner review on the protected paths needs the human in either case
 
 <!-- specward:handoff -->
 status: executing (2026-12-06), branch agent/allow-auto-merge
-last card: 2.3
+last card: 3.1
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`; estimate ~100–120 changed doc/config/spec lines outside this folder
-gates: `just check` green after card 2.3
+gates: `just check` green after card 3.1
 
 readiness probe (subagent, 2026-12-05), findings fixed in the plan:
 - Code owner review with 0 approvals: docs silent (rulesets, about code owners, auto-merge pages);
@@ -147,6 +147,7 @@ decisions (planning session, reversible):
 - D6 [two-way] DESIGN §4 Private repos wording — chose "never approve, no direct merge, never push `main`"; alternatives: "never merge directly" as in the card text; why: the card's done grep for "never merge" must print nothing.
 - D7 [two-way] DESIGN §4 CODEOWNERS/Q1 text placement — chose to put it inside the existing Ruleset paragraph, and the §7 CODEOWNERS line right after the AGENTS.md line; alternatives: a separate paragraph or a later position; why: fewest new blocks, the card asked to extend the paragraph.
 - D8 [two-way] ROADMAP §8 heading and HANDOFF step wording — chose heading "done" with the PR number left as a placeholder in words, and HANDOFF step 11 appended after step 10; alternatives: fill in a PR number; why: the PR number is unknown before the PR exists and a later edit would add a push.
+- D9 [two-way] Archive date — chose 2026-12-06 (today, the run date); alternatives: the plan date 2026-12-05; why: archive folders carry the archive day, as in earlier archives.
 
 answered by the human in the planning grill (2026-12-05):
 - Q1 [one-way] Code owner review with 0 approvals is unverified — go ahead as planned; DESIGN §4
