@@ -56,7 +56,7 @@ merges). Code owner review on the protected paths needs the human in either case
   first; the ruleset decides when GitHub merges (here: 1 approval of the last push + green `check`;
   protected paths need the code owner). Keep it at ≤ 6 lines.
   Done: `grep -n "never merge" AGENTS.md` prints nothing; `just check` green.
-- [ ] **2.2 DESIGN and cli.md.** `docs/design/DESIGN.md`:
+- [x] **2.2 DESIGN and cli.md.** `docs/design/DESIGN.md`:
   - §4 heading → "Trust anchor: the ruleset decides who merges to `main`". Table row "Merge to
     `main`": human "after approval + green `check`"; agent "only via `gh pr merge --auto` under
     S-FLOW-03b; GitHub merges once the ruleset is met". Ruleset paragraph: add code owner review
@@ -112,10 +112,10 @@ merges). Code owner review on the protected paths needs the human in either case
 
 <!-- specward:handoff -->
 status: executing (2026-12-06), branch agent/allow-auto-merge
-last card: 2.1
+last card: 2.2
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`; estimate ~100–120 changed doc/config/spec lines outside this folder
-gates: `just check` green after card 2.1
+gates: `just check` green after card 2.2
 
 readiness probe (subagent, 2026-12-05), findings fixed in the plan:
 - Code owner review with 0 approvals: docs silent (rulesets, about code owners, auto-merge pages);
@@ -144,6 +144,8 @@ decisions (planning session, reversible):
   so the gap only exists in no-review projects, which get their files from the pack. — confirmed
 - D4 [two-way] CODEOWNERS header comment — chose one line naming DESIGN §4 and the purpose; alternatives: no comment, longer prose; why: the plan asked for one comment line naming §4.
 - D5 [two-way] AGENTS.md wording to fit ≤ 6 lines — chose to drop the CODEOWNERS and ruleset file names and say "the code owner"; alternatives: 8 lines with file names; why: the card caps the paragraph at 6 lines and DESIGN §4 names the files.
+- D6 [two-way] DESIGN §4 Private repos wording — chose "never approve, no direct merge, never push `main`"; alternatives: "never merge directly" as in the card text; why: the card's done grep for "never merge" must print nothing.
+- D7 [two-way] DESIGN §4 CODEOWNERS/Q1 text placement — chose to put it inside the existing Ruleset paragraph, and the §7 CODEOWNERS line right after the AGENTS.md line; alternatives: a separate paragraph or a later position; why: fewest new blocks, the card asked to extend the paragraph.
 
 answered by the human in the planning grill (2026-12-05):
 - Q1 [one-way] Code owner review with 0 approvals is unverified — go ahead as planned; DESIGN §4

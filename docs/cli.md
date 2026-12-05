@@ -47,5 +47,5 @@ errors or `> OPEN:` lines. Commit the resulting `openspec/trace.lock` in the pla
 | `just ruleset` (planned) | apply the committed GitHub ruleset JSON and invite the agent account via `gh api` |
 | `just mutation` (specward repo only) | `mutmut` on `src/specward/`, report only |
 
-Not commands (handled elsewhere): merge → GitHub after approval; push → plain `git push`, guarded
+Not commands (handled elsewhere): merge → GitHub once the ruleset is met (the human's merge, or auto-merge set by the agent under S-FLOW-03b); push → plain `git push`, guarded
 by push protection and gitleaks; archive → `git mv` (or the OpenSpec CLI) in the last card.
