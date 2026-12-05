@@ -111,7 +111,8 @@ merges). Code owner review on the protected paths needs the human in either case
 ## Handoff
 
 <!-- specward:handoff -->
-status: implemented (2026-12-06), PR open, waiting for the human: tick S-FLOW-03a/b, approve, merge, then `just ruleset`
+status: implemented (2026-12-06), merged as #35 before the decision review ended; decision review
+  2026-12-06: D4, D6, D9 confirmed, D5, D7, D8 changed (fixes in a follow-up mini PR); next: `just ruleset`
 last card: 3.2
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`; 76 added, 21 removed doc/config/spec lines outside the change folder
@@ -142,12 +143,12 @@ decisions (planning session, reversible):
 - D3 [two-way] Dependency lock files (`uv.lock`) are not code-owned here — chose to note them for
   the pack template; alternatives: own `/uv.lock` now; why: specward keeps one required approval,
   so the gap only exists in no-review projects, which get their files from the pack. — confirmed
-- D4 [two-way] CODEOWNERS header comment — chose one line naming DESIGN §4 and the purpose; alternatives: no comment, longer prose; why: the plan asked for one comment line naming §4.
-- D5 [two-way] AGENTS.md wording to fit ≤ 6 lines — chose to drop the CODEOWNERS and ruleset file names and say "the code owner"; alternatives: 8 lines with file names; why: the card caps the paragraph at 6 lines and DESIGN §4 names the files.
-- D6 [two-way] DESIGN §4 Private repos wording — chose "never approve, no direct merge, never push `main`"; alternatives: "never merge directly" as in the card text; why: the card's done grep for "never merge" must print nothing.
-- D7 [two-way] DESIGN §4 CODEOWNERS/Q1 text placement — chose to put it inside the existing Ruleset paragraph, and the §7 CODEOWNERS line right after the AGENTS.md line; alternatives: a separate paragraph or a later position; why: fewest new blocks, the card asked to extend the paragraph.
-- D8 [two-way] ROADMAP §8 heading and HANDOFF step wording — chose heading "done" with the PR number left as a placeholder in words, and HANDOFF step 11 appended after step 10; alternatives: fill in a PR number; why: the PR number is unknown before the PR exists and a later edit would add a push.
-- D9 [two-way] Archive date — chose 2026-12-06 (today, the run date); alternatives: the plan date 2026-12-05; why: archive folders carry the archive day, as in earlier archives.
+- D4 [two-way] CODEOWNERS header comment — chose one line naming DESIGN §4 and the purpose; alternatives: no comment, longer prose; why: the plan asked for one comment line naming §4. — confirmed
+- D5 [two-way] AGENTS.md wording to fit ≤ 6 lines — chose to drop the CODEOWNERS and ruleset file names and say "the code owner"; alternatives: 8 lines with file names; why: the card caps the paragraph at 6 lines and DESIGN §4 names the files. — changed: AGENTS.md names the run's implementation PR (never a plan PR or a mini), as decided in Q2
+- D6 [two-way] DESIGN §4 Private repos wording — chose "never approve, no direct merge, never push `main`"; alternatives: "never merge directly" as in the card text; why: the card's done grep for "never merge" must print nothing. — confirmed
+- D7 [two-way] DESIGN §4 CODEOWNERS/Q1 text placement — chose to put it inside the existing Ruleset paragraph, and the §7 CODEOWNERS line right after the AGENTS.md line; alternatives: a separate paragraph or a later position; why: fewest new blocks, the card asked to extend the paragraph. — changed: CODEOWNERS in its own DESIGN §4 paragraph, "Q1" replaced by a pointer to ROADMAP, residual-risk bullet no longer claims CODEOWNERS holds in no-review repos
+- D8 [two-way] ROADMAP §8 heading and HANDOFF step wording — chose heading "done" with the PR number left as a placeholder in words, and HANDOFF step 11 appended after step 10; alternatives: fill in a PR number; why: the PR number is unknown before the PR exists and a later edit would add a push. — changed: heading names #35; ROADMAP pack note says where Q1/Q3/D3 live
+- D9 [two-way] Archive date — chose 2026-12-06 (today, the run date); alternatives: the plan date 2026-12-05; why: archive folders carry the archive day, as in earlier archives. — confirmed
 
 answered by the human in the planning grill (2026-12-05):
 - Q1 [one-way] Code owner review with 0 approvals is unverified — go ahead as planned; DESIGN §4

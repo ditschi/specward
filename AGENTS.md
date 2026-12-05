@@ -40,8 +40,9 @@ Everything in this repo is English: code, comments, commits, docs, specs.
 
 ## Git
 - Agents commit and push only on `agent/*` branches. Never push `main`, tags, or force-push.
-  Agents never approve PRs and do not merge directly; opening a PR is fine. After the decision review
-  the agent may run `gh pr merge <n> --auto --merge` when every condition of S-FLOW-03b holds (all
+  Agents never approve PRs and do not merge directly; opening a PR is fine. After the decision
+  review of a run, the agent may set that run's implementation PR (never a plan PR or a mini) to
+  auto-merge with `gh pr merge <n> --auto --merge` when every condition of S-FLOW-03b holds (all
   decisions `— confirmed`/`— changed`, `open questions: none`, and `specward check --base
   origin/main --summary <file>` after `git fetch` on the pushed head shows `none` for existing test
   files with deleted lines and for manual scenarios); after `--auto` no push unless `gh pr merge

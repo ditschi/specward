@@ -78,15 +78,16 @@ but it does not deliberately deceive, forge or hide. Defences are chosen accordi
 
 **Ruleset `main`** (public repos): PR required, 1 approval, approval of the most recent push,
 required status check `check`, code owner review, no force push, no deletion; bypass only for
-the admin role in "pull request" mode (so the human can merge own plan PRs). **CODEOWNERS**
-(`.github/CODEOWNERS`) owns the protected paths of §6 plus the health-gate files, so the human
-reviews every change there. A project may set the approval count to 0 ("no review"); specward
-keeps 1. Unverified (Q1): whether GitHub enforces code owner review with 0 required approvals (the
-docs are silent; a third-party test, michelwils/groundwork ADR 0014, merged an owner-authored PR
-without approval); until a live test settles it, a no-review repo has no CODEOWNERS guarantee. A PR
-the human authors on a code-owned path needs the admin bypass, since nobody can approve their own
-PR. **Ruleset tags**: creation, update and
-deletion blocked; bypass admin only.
+the admin role in "pull request" mode (so the human can merge own plan PRs). **Ruleset tags**:
+creation, update and deletion blocked; bypass admin only.
+
+**CODEOWNERS** (`.github/CODEOWNERS`) owns the protected paths of §6 plus the health-gate files,
+so the human reviews every change there. A PR the human authors on a code-owned path needs the
+admin bypass, since nobody can approve their own PR. A project may set the approval count to 0
+("no review"); specward keeps 1. Unverified: whether GitHub enforces code owner review with 0
+required approvals (the docs are silent; michelwils/groundwork ADR 0014 saw an owner-authored PR
+merge without approval). Until a live test settles it (ROADMAP Language packs), a no-review repo
+has no CODEOWNERS guarantee.
 
 **Agent identity** (all Claude sessions are agents; the human works in a normal terminal):
 `~/.claude/settings.json` sets `env` — `GH_TOKEN` = the machine account's token (classic, scope
@@ -119,7 +120,7 @@ job that is green only if the test matrix and the gitleaks job are green.
 **Known residual risks:**
 - Workflows run from the PR head, so an agent can edit `.github/**` and neuter the check. Not
   closed technically; `.github/**` is in the protected-path summary (§6), and CODEOWNERS makes the
-  human review every `.github/**` change, also in no-review repos.
+  human review every `.github/**` change (in no-review repos only once the live test confirms it).
 - In a no-review repo the S-FLOW-03b summary conditions are an agent rule only (a removed or
   skipped test outside a deleted line, or one outside `tests/`, is not listed); if it is ever
   ignored, that is the trigger for locked-test hashes (§9). A change whose PR lists manual
