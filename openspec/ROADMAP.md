@@ -212,6 +212,23 @@ Then a skill `ci-failure` in `ditschi/agent-skills` (mini) that runs it before r
 Built like pilot #4; findings to `docs/pilot/ci-parser.md`. Dropped on the way: piiscan (cloakrs
 covers it, see "Later"), lockdiff and a gitcache port (existing tools).
 
+## 8 `allow-auto-merge` — to plan (owner decisions of 2026-12-05)
+Plan in its own session (grill, KISS, readiness probe, plan PR with `specward accept`); it
+touches accepted spec text (R-FLOW-03 says "before the run's PR is approved"). Agreed:
+- Auto-merge is allowed per repo; the ruleset decides what it does (approval required → approve =
+  merge; no review required → merge on green `check`). Replaces "agents never merge" in
+  AGENTS.md and DESIGN §4: the agent may run `gh pr merge --auto` once the decision review is done
+  (every decision entry `— confirmed` or `— changed`) and the handoff has no open question.
+- Protected paths need a human anyway: CODEOWNERS on `.github/**`, `justfile`, `pyproject.toml`,
+  `AGENTS.md`, `.claude/**`, `openspec/specs/**`, `openspec/trace.lock` and the health-gate files,
+  plus `require_code_owner_review` in the ruleset. Unverified: whether GitHub demands a code owner
+  review with 0 required approvals — the readiness probe checks it before the plan PR.
+- No auto-merge when `--summary` reports existing test files with deleted lines or manual
+  scenarios (CI stays green on both; summary items are warnings). An agent rule; if it is ever
+  ignored, that is the trigger for locked-test hashes (DESIGN §9).
+- specward itself keeps the required approval; projects may choose "no review".
+- Packs get the ruleset/CODEOWNERS template (see Language packs).
+
 ## Language packs — minis, after each pilot scaffold
 `packs/<lang>/` and `packs/common/` here: AGENTS snippet (test naming, brace-rule conventions),
 justfile recipes, CI job, runner config (e.g. nextest JUnit path), extracted from the pilots
@@ -222,6 +239,11 @@ use `uvx copier copy`/`copier update`, Copier is no specward dependency.
   (AGENTS.md §10.1–10.3, PR ditschi/GuardedSleep#153): scoped tests while iterating and one full
   run after the last edit; deadlines on long commands, no polling loops; `git fetch && git rebase
   origin/main` right before the PR, then only the fast checks; do not wait on CI.
+- The CI job that feeds `specward check --junit` runs the full test suite, never path-filtered:
+  the gate needs a proof for every accepted scenario in one run (DESIGN §6). Path filters such as
+  GuardedSleep's `test-affected` stay a local tool.
+- `packs/common` ships the ruleset JSON and a CODEOWNERS template from #8, with a Copier question
+  "review required / auto-merge without review".
 
 ## Later
 - GuardedSleep (Rust workspace, Android Kotlin, web TS) adopts specward; needs its own migration
