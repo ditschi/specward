@@ -49,7 +49,7 @@ merges). Code owner review on the protected paths needs the human in either case
 - [ ] **2.1 AGENTS.md.** "Git" section: replace "Agents never merge or approve PRs; … green
   `check`)." with: agents never approve and never merge directly; after the decision review of a
   run, the agent may run `gh pr merge <n> --auto --merge` when every condition of S-FLOW-03b holds
-  (all decision entries `— confirmed`/`— changed`, no open question, and
+  (all decision entries `— confirmed`/`— changed`,
   `open questions: none`, and `specward check --base origin/main --summary <file>` after
   `git fetch` on the pushed head shows `none` for existing test files with deleted lines and for
   manual scenarios); after `--auto`, no further push unless `gh pr merge <n> --disable-auto` came
@@ -136,12 +136,12 @@ decisions (planning session, reversible):
 - D1 [two-way] S-FLOW-03a keeps its ID — chose MODIFIED with the same ID plus ADDED S-FLOW-03b
   inside R-FLOW-03; alternatives: REMOVED 03a + new IDs, or a new requirement R-FLOW-04; why:
   MODIFIED keeps IDs (precedent rename-decision-review D1, add-pr-rules S-TRACE-12b); the auto-merge
-  rule is part of "what happens after the decision review".
+  rule is part of "what happens after the decision review". — confirmed
 - D2 [two-way] Merge method for auto-merge — chose `--merge`; alternatives: `--squash`; why: keeps
-  the separate red-test commits of each card on `main` (AGENTS.md "Work card by card").
+  the separate red-test commits of each card on `main` (AGENTS.md "Work card by card"). — confirmed
 - D3 [two-way] Dependency lock files (`uv.lock`) are not code-owned here — chose to note them for
   the pack template; alternatives: own `/uv.lock` now; why: specward keeps one required approval,
-  so the gap only exists in no-review projects, which get their files from the pack.
+  so the gap only exists in no-review projects, which get their files from the pack. — confirmed
 
 answered by the human in the planning grill (2026-12-05):
 - Q1 [one-way] Code owner review with 0 approvals is unverified — go ahead as planned; DESIGN §4
@@ -153,5 +153,5 @@ answered by the human in the planning grill (2026-12-05):
   the archive conflict for no-review repos goes into the ROADMAP pack entry — yes.
 
 open questions: none
-Next human steps: `specward accept allow-auto-merge` on the plan PR, commit `openspec/trace.lock`,
-confirm D1–D3, approve and merge.
+Next human steps: commit `openspec/trace.lock` (accepted 2026-12-06), approve and merge.
+D1–D3 confirmed 2026-12-06.
