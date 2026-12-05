@@ -212,7 +212,7 @@ Then a skill `ci-failure` in `ditschi/agent-skills` (mini) that runs it before r
 Built like pilot #4; findings to `docs/pilot/ci-parser.md`. Dropped on the way: piiscan (cloakrs
 covers it, see "Later"), lockdiff and a gitcache port (existing tools).
 
-## 8 `allow-auto-merge` — done (owner decisions of 2026-12-05; implementation PR number once known)
+## 8 `allow-auto-merge` — done (#35; owner decisions of 2026-12-05)
 Plan in its own session (grill, KISS, readiness probe, plan PR with `specward accept`); it
 touches accepted spec text (R-FLOW-03 says "before the run's PR is approved"). Agreed:
 - Auto-merge is allowed per repo; the ruleset decides what it does (approval required → approve =
@@ -245,9 +245,10 @@ use `uvx copier copy`/`copier update`, Copier is no specward dependency.
 - `packs/common` ships the ruleset JSON and a CODEOWNERS template from #8, with a Copier question
   "review required / auto-merge without review". The "auto-merge without review" answer needs
   (a) a live test that code owner review holds with 0 approvals for a PR by the agent account,
-  before the template offers it (Q1), (b) a way for implementation PRs to pass `/openspec/specs/`,
-  which every archive touches (Q3), and (c) the project's dependency and tool lock files
-  code-owned (`uv.lock`, `Cargo.lock`, `mise.*`, …; D3).
+  before the template offers it, (b) a way for implementation PRs to pass `/openspec/specs/`,
+  which every archive touches, and (c) the project's dependency and tool lock files code-owned
+  (`uv.lock`, `Cargo.lock`, `mise.*`, …); see Q1, Q3 and D3 in the archived `allow-auto-merge`
+  handoff.
 
 ## Later
 - GuardedSleep (Rust workspace, Android Kotlin, web TS) adopts specward; needs its own migration
