@@ -65,7 +65,7 @@ but it does not deliberately deceive, forge or hide. Defences are chosen accordi
   The trust anchor is GitHub (§4), not signatures. Retrofitting signatures later is additive and
   cheap; revisit if the agent model changes.
 
-## 4. Trust anchor: only the human merges to `main`
+## 4. Trust anchor: the ruleset decides who merges to `main`
 
 | | Human (`ditschi`) | Agent (`ditschi-agent`, machine account) |
 |---|---|---|
@@ -73,12 +73,19 @@ but it does not deliberately deceive, forge or hide. Defences are chosen accordi
 | Read via `gh`, CI logs, issues | yes | yes |
 | Push `agent/*`, open PRs | yes | yes (CI is done before the review) |
 | Approve a PR | yes, also `gh pr review --approve` | not its own PRs (GitHub forbids self-approval) |
-| Merge to `main` | after approval + green `check` | **no** — approval missing |
+| Merge to `main` | after approval + green `check` | only via `gh pr merge --auto` under S-FLOW-03b; GitHub merges once the ruleset is met |
 | Tags | yes | no |
 
 **Ruleset `main`** (public repos): PR required, 1 approval, approval of the most recent push,
-required status check `check`, no force push, no deletion; bypass only for the admin role in
-"pull request" mode (so the human can merge own plan PRs). **Ruleset tags**: creation, update and
+required status check `check`, code owner review, no force push, no deletion; bypass only for
+the admin role in "pull request" mode (so the human can merge own plan PRs). **CODEOWNERS**
+(`.github/CODEOWNERS`) owns the protected paths of §6 plus the health-gate files, so the human
+reviews every change there. A project may set the approval count to 0 ("no review"); specward
+keeps 1. Unverified (Q1): whether GitHub enforces code owner review with 0 required approvals (the
+docs are silent; a third-party test, michelwils/groundwork ADR 0014, merged an owner-authored PR
+without approval); until a live test settles it, a no-review repo has no CODEOWNERS guarantee. A PR
+the human authors on a code-owned path needs the admin bypass, since nobody can approve their own
+PR. **Ruleset tags**: creation, update and
 deletion blocked; bypass admin only.
 
 **Agent identity** (all Claude sessions are agents; the human works in a normal terminal):
@@ -100,8 +107,9 @@ running the same gitleaks version over the full history (catches commits made wi
 the hook itself only scans staged changes, so CI cannot simply reuse it).
 
 **Private repos** (GitHub Free has no rulesets there): soft protection only — the AGENTS.md rule
-"never merge or push to `main`" plus the deny rules. Documented as weaker; GitHub Pro if a private
-repo becomes important.
+"never approve, no direct merge, never push `main`" plus the deny rules (no rulesets there,
+so GitHub offers no auto-merge either). Documented as weaker; GitHub Pro if a private repo becomes
+important.
 
 The ruleset is committed (`.github/rulesets/*.json`) and applied with `just ruleset` (human token).
 The required check `check` is pinned to the GitHub Actions app (`integration_id` 15368), so a
@@ -110,8 +118,12 @@ job that is green only if the test matrix and the gitleaks job are green.
 
 **Known residual risks:**
 - Workflows run from the PR head, so an agent can edit `.github/**` and neuter the check. Not
-  closed technically; `.github/**` is in the protected-path summary (§6) and the human approves
-  every PR.
+  closed technically; `.github/**` is in the protected-path summary (§6), and CODEOWNERS makes the
+  human review every `.github/**` change, also in no-review repos.
+- In a no-review repo the S-FLOW-03b summary conditions are an agent rule only (a removed or
+  skipped test outside a deleted line, or one outside `tests/`, is not listed); if it is ever
+  ignored, that is the trigger for locked-test hashes (§9). A change whose PR lists manual
+  scenarios is never auto-merged.
 - A write collaborator may approve PRs authored by others, so the agent account could approve and
   then merge a PR whose last push came from the human. The content is the human's own; AGENTS.md
   forbids it. The human merges own PRs via the admin bypass, which also skips `check`.
@@ -133,8 +145,8 @@ job that is green only if the test matrix and the gitleaks job are green.
    finds, then opens the PR. The implementation PR **must not touch
    `openspec/trace.lock`** — so an agent can never accept spec text, and spec plus code are never
    accepted in one merge.
-3. **Review.** The human reads the CI summary and the diff, then
-   `gh pr review N --approve && gh pr merge N`.
+3. **Review.** The human reads the CI summary and the diff, then approves (with auto-merge set,
+   the approval merges) or runs `gh pr review N --approve && gh pr merge N`.
 
 ### Unattended runs
 
@@ -156,8 +168,8 @@ the skill `plan-readiness` (`ditschi/agent-skills`) carries the procedures.
 - **Stop** (one-way, or a done command still failing after the third attempt): finish and commit
   the independent cards, write the question with prepared options (or the failing output,
   ≤ 40 lines) into the handoff block, push, and stop without opening a PR.
-- **Decision review** (R-FLOW-03). Once the run is done or has stopped, before approving, the
-  agent grills the human over the decision entries one at a time (`grilling` skill) and appends
+- **Decision review** (R-FLOW-03). Once the run is done or has stopped, before approving or auto-merge
+  (S-FLOW-03b lists when the agent may set it), the agent grills the human over the decision entries one at a time (`grilling` skill) and appends
   ` — confirmed` or ` — changed: <what>`; every change becomes a fix on the branch, or a follow-up
   in `openspec/ROADMAP.md` (named in the entry) when the fix needs new accepted spec text.
 
@@ -230,7 +242,8 @@ Output: green = 1 line, red ≤ 40 lines. Exit codes 0 ok, 1 gate failed, 2 usag
 ## 7. Project files
 
 ```
-AGENTS.md                      ~40 lines: commands, workflow, git rules, "never merge/push main"
+AGENTS.md                      ~40 lines: commands, workflow, git rules, "never approve, auto-merge only under S-FLOW-03b, never push main"
+.github/CODEOWNERS             the human owns the protected paths (§4)
 .claude/settings.json          hand-written: permissions.deny for the protected paths
 .pre-commit-config.yaml        gitleaks (plus formatters if wanted)
 .github/workflows/ci.yml       gitleaks, lint, tests (JUnit), health gate, specward check --base … --junit … --summary …

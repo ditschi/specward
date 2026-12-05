@@ -26,13 +26,13 @@ merges). Code owner review on the protected paths needs the human in either case
 
 ## 0. Setup
 
-- [ ] **0.1 Branch.** `agent/allow-auto-merge` from `origin/main` (after this plan PR is merged and
+- [x] **0.1 Branch.** `agent/allow-auto-merge` from `origin/main` (after this plan PR is merged and
   `trace.lock` carries the accepted R-FLOW-03, S-FLOW-03a, S-FLOW-03b).
   Done: `just check` green.
 
 ## 1. GitHub config
 
-- [ ] **1.1 CODEOWNERS and ruleset.** New `.github/CODEOWNERS`: one comment line naming DESIGN §4,
+- [x] **1.1 CODEOWNERS and ruleset.** New `.github/CODEOWNERS`: one comment line naming DESIGN §4,
   then one line per path, owner `@ditschi`, anchored with a leading `/`, directories with a
   trailing `/`: `/.github/`, `/justfile`, `/pyproject.toml`, `/.pre-commit-config.yaml`,
   `/AGENTS.md`, `/.claude/`, `/openspec/specs/`, `/openspec/trace.lock`, `/.aihealth.toml`,
@@ -46,7 +46,7 @@ merges). Code owner review on the protected paths needs the human in either case
 
 ## 2. Docs
 
-- [ ] **2.1 AGENTS.md.** "Git" section: replace "Agents never merge or approve PRs; … green
+- [x] **2.1 AGENTS.md.** "Git" section: replace "Agents never merge or approve PRs; … green
   `check`)." with: agents never approve and never merge directly; after the decision review of a
   run, the agent may run `gh pr merge <n> --auto --merge` when every condition of S-FLOW-03b holds
   (all decision entries `— confirmed`/`— changed`,
@@ -56,7 +56,7 @@ merges). Code owner review on the protected paths needs the human in either case
   first; the ruleset decides when GitHub merges (here: 1 approval of the last push + green `check`;
   protected paths need the code owner). Keep it at ≤ 6 lines.
   Done: `grep -n "never merge" AGENTS.md` prints nothing; `just check` green.
-- [ ] **2.2 DESIGN and cli.md.** `docs/design/DESIGN.md`:
+- [x] **2.2 DESIGN and cli.md.** `docs/design/DESIGN.md`:
   - §4 heading → "Trust anchor: the ruleset decides who merges to `main`". Table row "Merge to
     `main`": human "after approval + green `check`"; agent "only via `gh pr merge --auto` under
     S-FLOW-03b; GitHub merges once the ruleset is met". Ruleset paragraph: add code owner review
@@ -84,7 +84,7 @@ merges). Code owner review on the protected paths needs the human in either case
   ruleset is met (the human's merge, or auto-merge set by the agent under S-FLOW-03b)".
   Done: `grep -n "only the human merges\|merge → GitHub after approval\|never merge" docs/design/DESIGN.md
   docs/cli.md` prints nothing; `just check` green.
-- [ ] **2.3 ROADMAP and HANDOFF.** `openspec/ROADMAP.md` §8: mark done (one line, PR number once
+- [x] **2.3 ROADMAP and HANDOFF.** `openspec/ROADMAP.md` §8: mark done (one line, PR number once
   known) and keep the decisions; Language packs bullet on the ruleset/CODEOWNERS template: add that
   the "auto-merge without review" answer needs (a) a live test that code owner review holds with
   0 approvals for a PR by the agent account, before the template offers it (Q1), (b) a way for
@@ -96,13 +96,13 @@ merges). Code owner review on the protected paths needs the human in either case
 
 ## 3. Archive, review, PR
 
-- [ ] **3.1 Archive.** In `openspec/specs/workflow/spec.md`, replace R-FLOW-03 (heading,
+- [x] **3.1 Archive.** In `openspec/specs/workflow/spec.md`, replace R-FLOW-03 (heading,
   requirement text, S-FLOW-03a) with the MODIFIED version from this change's delta, including
   S-FLOW-03b, hash-equal; `git mv` the folder to
   `openspec/changes/archive/<date>-allow-auto-merge/`.
   Done: `uv run specward check` ends with `0 in active changes (0 accepted)` and reports every spec
   scenario accepted; `git diff origin/main -- openspec/trace.lock` is empty.
-- [ ] **3.2 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
+- [x] **3.2 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
   self-review), fix confirmed findings, `git fetch && git rebase origin/main`, `just check`, open
   the implementation PR. The body names file and section for S-FLOW-03a and S-FLOW-03b, lists the
   decision entries for the decision review, and lists the human steps: tick both scenarios,
@@ -111,11 +111,11 @@ merges). Code owner review on the protected paths needs the human in either case
 ## Handoff
 
 <!-- specward:handoff -->
-status: planned (2026-12-05), plan PR open, waiting for `specward accept allow-auto-merge`
-last card: none
+status: implemented (2026-12-06), PR open, waiting for the human: tick S-FLOW-03a/b, approve, merge, then `just ruleset`
+last card: 3.2
 tests: none in this change (`VERIFY: manual`)
-lines: 0 in `src/specward/`; estimate ~100–120 changed doc/config/spec lines outside this folder
-gates: `uv run specward check` green on the plan branch
+lines: 0 in `src/specward/`; 76 added, 21 removed doc/config/spec lines outside the change folder
+gates: `just check` green after card 3.2 (self-review: no findings)
 
 readiness probe (subagent, 2026-12-05), findings fixed in the plan:
 - Code owner review with 0 approvals: docs silent (rulesets, about code owners, auto-merge pages);
@@ -142,6 +142,12 @@ decisions (planning session, reversible):
 - D3 [two-way] Dependency lock files (`uv.lock`) are not code-owned here — chose to note them for
   the pack template; alternatives: own `/uv.lock` now; why: specward keeps one required approval,
   so the gap only exists in no-review projects, which get their files from the pack. — confirmed
+- D4 [two-way] CODEOWNERS header comment — chose one line naming DESIGN §4 and the purpose; alternatives: no comment, longer prose; why: the plan asked for one comment line naming §4.
+- D5 [two-way] AGENTS.md wording to fit ≤ 6 lines — chose to drop the CODEOWNERS and ruleset file names and say "the code owner"; alternatives: 8 lines with file names; why: the card caps the paragraph at 6 lines and DESIGN §4 names the files.
+- D6 [two-way] DESIGN §4 Private repos wording — chose "never approve, no direct merge, never push `main`"; alternatives: "never merge directly" as in the card text; why: the card's done grep for "never merge" must print nothing.
+- D7 [two-way] DESIGN §4 CODEOWNERS/Q1 text placement — chose to put it inside the existing Ruleset paragraph, and the §7 CODEOWNERS line right after the AGENTS.md line; alternatives: a separate paragraph or a later position; why: fewest new blocks, the card asked to extend the paragraph.
+- D8 [two-way] ROADMAP §8 heading and HANDOFF step wording — chose heading "done" with the PR number left as a placeholder in words, and HANDOFF step 11 appended after step 10; alternatives: fill in a PR number; why: the PR number is unknown before the PR exists and a later edit would add a push.
+- D9 [two-way] Archive date — chose 2026-12-06 (today, the run date); alternatives: the plan date 2026-12-05; why: archive folders carry the archive day, as in earlier archives.
 
 answered by the human in the planning grill (2026-12-05):
 - Q1 [one-way] Code owner review with 0 approvals is unverified — go ahead as planned; DESIGN §4
