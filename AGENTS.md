@@ -25,25 +25,32 @@ Everything in this repo is English: code, comments, commits, docs, specs.
   `test_S_AREA_NNx` (`Test_S_AREA_NNx` for Go) may stand anywhere in the test case name, with word
   boundaries (`tests::test_S_…`, `test_S_DEMO_01a opens`).
 - Work card by card: each card starts with a failing test, committed separately (`test: ...`),
-  then the implementation. Between cards run only that card's test (`just test -k S_X_01a`).
-- Gates once per change, at the end, in the background and in parallel with the diff review:
-  `just check`, `just mutation "specward.<changed module>*"` (only if `src/` changed),
-  screenshots (once per package, if the project has them). Then close all gaps in one go:
-  kill every surviving mutant in changed code with one `test:` commit; a mutant no test can kill
-  (equivalent) becomes a two-way decision entry with the reason. Push; CI is the gate.
-- After opening the PR, turn on Auto-fix. At most 3 fix rounds on red CI; then stop and put the
-  failing output (≤ 40 lines) into the handoff block.
+  then the implementation.
 - Do not edit accepted spec text or `openspec/trace.lock`, and do not weaken existing tests.
   If one of them looks wrong, stop and ask. Only the human runs `specward accept`.
 - Work through `tasks.md` card by card, tick boxes as you go, keep the handoff block current.
 - Before opening a PR, review the whole branch diff (`git diff origin/main...HEAD`) for real bugs
   with the `code-review` skill (without it: a careful self-review). Fix confirmed findings (red
   test first) and list anything left open in the PR body.
-- Right before opening a PR, after the last edit: `git fetch && git rebase origin/main`, then
-  `just check`. CI tests the PR merged with current `main`, so a stale branch fails there. If
-  `main` itself is red, say so in the PR body instead of waiting.
-- After opening a PR, do not wait for or poll CI; start the next step. CI failures are fixed
-  later on the same branch (auto-fix). Iterate with `just test -k <expr>`, not repeated `just check`.
+
+## Efficiency (generic: source of the `packs/common` AGENTS snippet)
+- While iterating run only the current card's tests (`just test -k <scenario ID>`), never the
+  full suite between cards. Give long commands a deadline; no polling loops.
+- After the last edit, in this order:
+  1. Update the branch: no PR open yet → `git fetch && git rebase origin/main`; PR open →
+     `git fetch && git merge origin/main`. Never force-push: a branch pushed without a PR (stopped
+     run) is merged too. CI tests the PR merged with `main`.
+  2. Slow gates once, in the background, in parallel with the diff review: `just check`,
+     mutation on the changed modules only (`just mutation "<pkg>.<module>*"`, if source changed),
+     screenshots once per package (if the project has them).
+  3. Close all gaps in one go: one `test:` commit kills every surviving mutant in changed code;
+     a mutant no test can kill (equivalent) becomes a two-way decision entry with the reason.
+  4. Push and open the PR. If `main` itself is red, say so in the PR body.
+- After opening the PR, turn on Auto-fix and start the next step; never wait for or poll CI.
+  At most 3 fix rounds on red CI, then stop with the failing output (≤ 40 lines) in the handoff
+  block.
+- A change to this section also goes into ROADMAP "Language packs" (`packs/common` once it
+  exists), or the PR body says in one sentence why it is specward-only.
 
 ## Git
 - Agents commit and push only on `agent/*` branches. Never push `main`, tags, or force-push.

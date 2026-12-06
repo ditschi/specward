@@ -235,12 +235,11 @@ justfile recipes, CI job, runner config (e.g. nextest JUnit path), extracted fro
 (Python from #4, Rust from #7). Built as a Copier template from the first pack, because the pinned
 specward tag in `ci.yml` and the AGENTS snippet change with every release (DESIGN §7); projects
 use `uvx copier copy`/`copier update`, Copier is no specward dependency.
-- `packs/common` AGENTS snippet also carries the test-efficiency rules from GuardedSleep
-  (AGENTS.md §10.1–10.3, PR ditschi/GuardedSleep#153): scoped tests while iterating and one full
-  run after the last edit; deadlines on long commands, no polling loops; `git fetch && git rebase
-  origin/main` right before the PR, then only the fast checks; do not wait on CI. Plus specward's
-  own rule (AGENTS.md, DESIGN §5): slow gates (full check, mutation on changed modules,
-  screenshots) once per change in the background, Auto-fix on red CI, at most 3 rounds.
+- `packs/common` AGENTS snippet = the "Efficiency" section of specward's AGENTS.md (test-efficiency
+  rules from GuardedSleep AGENTS.md §10.1–10.3, PR ditschi/GuardedSleep#153, plus slow gates once
+  per change, rebase only while no PR is open, Auto-fix at most 3 rounds).
+- One source: specward itself consumes `packs/common` via Copier like any project, so its
+  AGENTS.md "Efficiency" section is rendered from the pack, not kept twice.
 - The CI job that feeds `specward check --junit` runs the full test suite, never path-filtered:
   the gate needs a proof for every accepted scenario in one run (DESIGN §6). Path filters such as
   GuardedSleep's `test-affected` stay a local tool.
