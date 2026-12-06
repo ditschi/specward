@@ -24,8 +24,8 @@ def build_parser() -> argparse.ArgumentParser:
     check_p.add_argument(
         "--junit",
         type=Path,
-        metavar="FILE",
-        help="JUnit report: accepted scenarios need passing tests",
+        metavar="PATH",
+        help="JUnit report or directory of reports: accepted scenarios need passing tests",
     )
     check_p.add_argument(
         "--summary", type=Path, metavar="FILE", help="append a PR summary (needs --base)"
@@ -36,6 +36,11 @@ def build_parser() -> argparse.ArgumentParser:
     for sub in (check_p, accept_p):
         sub.add_argument("--root", type=Path, help="repository root (default: cwd)")
     return parser
+
+
+def _printable(text: str) -> str:
+    """Show undecodable file-name bytes (kept by `surrogateescape`) instead of crashing."""
+    return text.encode("utf-8", "backslashreplace").decode("utf-8")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -56,7 +61,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.summary is not None:
             summary.write(root, args.base, args.summary)
     except trace.UsageError as exc:
-        print(f"specward: error: {exc}", file=sys.stderr)
+        print(_printable(f"specward: error: {exc}"), file=sys.stderr)
         return 2
-    print("\n".join(result.lines()))
+    print(_printable("\n".join(result.lines())))
     return result.code

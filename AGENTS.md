@@ -21,7 +21,9 @@ Everything in this repo is English: code, comments, commits, docs, specs.
   (`proposal.md`, delta spec, `tasks.md`). Fixes/refactors/chores are "mini": no change folder.
 - Every scenario has a stable ID `[S-AREA-NNx]` and exactly one `- **VERIFY**:` line.
   IDs are never reused. Requirement IDs look like `R-AREA-NN`.
-- Tests carry the scenario ID in their name: `test_S_TRACE_01a_<what>()`.
+- Tests carry the scenario ID in their name: `test_S_TRACE_01a_<what>()`. The token
+  `test_S_AREA_NNx` (`Test_S_AREA_NNx` for Go) may stand anywhere in the test case name, with word
+  boundaries (`tests::test_S_…`, `test_S_DEMO_01a opens`).
 - Work card by card: each card starts with a failing test, committed separately (`test: ...`),
   then the implementation. Between cards run only that card's test (`just test -k S_X_01a`).
 - Gates once per change, at the end, in the background and in parallel with the diff review:
@@ -37,11 +39,22 @@ Everything in this repo is English: code, comments, commits, docs, specs.
 - Before opening a PR, review the whole branch diff (`git diff origin/main...HEAD`) for real bugs
   with the `code-review` skill (without it: a careful self-review). Fix confirmed findings (red
   test first) and list anything left open in the PR body.
+- Right before opening a PR, after the last edit: `git fetch && git rebase origin/main`, then
+  `just check`. CI tests the PR merged with current `main`, so a stale branch fails there. If
+  `main` itself is red, say so in the PR body instead of waiting.
+- After opening a PR, do not wait for or poll CI; start the next step. CI failures are fixed
+  later on the same branch (auto-fix). Iterate with `just test -k <expr>`, not repeated `just check`.
 
 ## Git
 - Agents commit and push only on `agent/*` branches. Never push `main`, tags, or force-push.
-  Agents never merge or approve PRs; opening a PR is fine. The user approves and merges to `main`
-  (ruleset `.github/rulesets/main.json`: 1 approval of the last push + green `check`).
+  Agents never approve PRs and do not merge directly; opening a PR is fine. After the decision
+  review of a run, the agent may set that run's implementation PR (never a plan PR or a mini) to
+  auto-merge with `gh pr merge <n> --auto --merge` when every condition of S-FLOW-03b holds (all
+  decisions `— confirmed`/`— changed`, `open questions: none`, and `specward check --base
+  origin/main --summary <file>` after `git fetch` on the pushed head shows `none` for existing test
+  files with deleted lines and for manual scenarios); after `--auto` no push unless `gh pr merge
+  <n> --disable-auto` came first. The ruleset decides when GitHub merges (1 approval of the last
+  push + green `check`; protected paths need the code owner).
 - Agents act as the machine account `ditschi-agent` (`GH_TOKEN` and SSH key set in
   `~/.claude/settings.json`). Never use or look for the human's credentials (`gh auth`,
   `~/.config/gh`, keyring, SSH agent).

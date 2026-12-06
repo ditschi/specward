@@ -190,6 +190,87 @@ The security core is on the one-way list (DESIGN §5), so this PR runs attended,
 - Budget (soft): ~100 lines gate, ~200 lines tests, 2 recipes, 1 CI step, 1 hook, ~10 AGENTS
   lines. Readiness probe ran twice on 2026-12-03; all findings are fixed in this text.
 
+## 6 `generalize-test-proof` — planned 2026-12-03 → `v0.3.0`
+Make the test proof language-generic so non-Python projects can use the gate. Plan PR ditschi/specward#26 with the
+change folder `openspec/changes/generalize-test-proof/` (decisions and grill answers in its
+`tasks.md` handoff).
+- ID token `test_S_AREA_NNx` / `Test_S_AREA_NNx` anywhere in the JUnit test name, with word
+  boundaries (nextest `tests::…`, Go subtests, JUnit4 `…()`, Catch2/Jest free text).
+- Hollow-test check over all git-tracked and untracked-not-ignored files with an ID token: Python
+  by `ast`; Rust, C/C++, Go, JS/TS, Kotlin/Java by one brace rule with assertion tokens per
+  language. Unchecked ID tests warn ("assertion not checked").
+- `--junit PATH` takes a file or a directory of reports (Gradle writes one file per class).
+- Runs before 5b: both touch `proof.py` and `trace.py`, and 5b should refactor the generalized
+  code, not the old one. Pilot #4 continues in parallel on `v0.2.0`.
+
+## 7 Rust pilot `ci-parser` — after `v0.3.0`
+Session input: `../ci-parser/HANDOFF.md`. A Rust CLI that digests failed CI logs (GitHub Actions,
+Azure Pipelines, plain; later GitLab) into at most 40 lines: failed job/step, `file:line: message`
+for known tools, CI error markers and generic failures (timeouts, HTTP errors, exit codes) for
+the rest; `--context N`, later `--json`. Change 1 `add-failure-digest` (pytest, cargo/nextest).
+Then a skill `ci-failure` in `ditschi/agent-skills` (mini) that runs it before reading raw logs.
+Built like pilot #4; findings to `docs/pilot/ci-parser.md`. Dropped on the way: piiscan (cloakrs
+covers it, see "Later"), lockdiff and a gitcache port (existing tools).
+
+## 8 `allow-auto-merge` — done (#35; owner decisions of 2026-12-05)
+Plan in its own session (grill, KISS, readiness probe, plan PR with `specward accept`); it
+touches accepted spec text (R-FLOW-03 says "before the run's PR is approved"). Agreed:
+- Auto-merge is allowed per repo; the ruleset decides what it does (approval required → approve =
+  merge; no review required → merge on green `check`). Replaces "agents never merge" in
+  AGENTS.md and DESIGN §4: the agent may run `gh pr merge --auto` once the decision review is done
+  (every decision entry `— confirmed` or `— changed`) and the handoff has no open question.
+- Protected paths need a human anyway: CODEOWNERS on `.github/**`, `justfile`, `pyproject.toml`,
+  `AGENTS.md`, `.claude/**`, `openspec/specs/**`, `openspec/trace.lock` and the health-gate files,
+  plus `require_code_owner_review` in the ruleset. Unverified: whether GitHub demands a code owner
+  review with 0 required approvals — the readiness probe checks it before the plan PR.
+- No auto-merge when `--summary` reports existing test files with deleted lines or manual
+  scenarios (CI stays green on both; summary items are warnings). An agent rule; if it is ever
+  ignored, that is the trigger for locked-test hashes (DESIGN §9).
+- specward itself keeps the required approval; projects may choose "no review".
+- Packs get the ruleset/CODEOWNERS template (see Language packs).
+
+## Language packs — minis, after each pilot scaffold
+`packs/<lang>/` and `packs/common/` here: AGENTS snippet (test naming, brace-rule conventions),
+justfile recipes, CI job, runner config (e.g. nextest JUnit path), extracted from the pilots
+(Python from #4, Rust from #7). Built as a Copier template from the first pack, because the pinned
+specward tag in `ci.yml` and the AGENTS snippet change with every release (DESIGN §7); projects
+use `uvx copier copy`/`copier update`, Copier is no specward dependency.
+- `packs/common` AGENTS snippet also carries the test-efficiency rules from GuardedSleep
+  (AGENTS.md §10.1–10.3, PR ditschi/GuardedSleep#153): scoped tests while iterating and one full
+  run after the last edit; deadlines on long commands, no polling loops; `git fetch && git rebase
+  origin/main` right before the PR, then only the fast checks; do not wait on CI. Plus specward's
+  own rule (AGENTS.md, DESIGN §5): slow gates (full check, mutation on changed modules,
+  screenshots) once per change in the background, Auto-fix on red CI, at most 3 rounds.
+- The CI job that feeds `specward check --junit` runs the full test suite, never path-filtered:
+  the gate needs a proof for every accepted scenario in one run (DESIGN §6). Path filters such as
+  GuardedSleep's `test-affected` stay a local tool.
+- `packs/common` ships the ruleset JSON and a CODEOWNERS template from #8, with a Copier question
+  "review required / auto-merge without review". The "auto-merge without review" answer needs
+  (a) a live test that code owner review holds with 0 approvals for a PR by the agent account,
+  before the template offers it, (b) a way for implementation PRs to pass `/openspec/specs/`,
+  which every archive touches, and (c) the project's dependency and tool lock files code-owned
+  (`uv.lock`, `Cargo.lock`, `mise.*`, …); see Q1, Q3 and D3 in the archived `allow-auto-merge`
+  handoff.
+
+## Later
+- GuardedSleep (Rust workspace, Android Kotlin, web TS) adopts specward; needs its own migration
+  plan (it already has `openspec/`).
+- `cloakrs` (Rust, MIT, `cloakrs-cli` 0.4.0) as a PII pre-commit hook in the agent repos, after
+  the human's check. Static review 2026-12-03: IBAN (country length + mod-97) and Steuer-ID
+  (MOD 11,10 + digit rule, only with `--locale de`) drop invalid values; hook `cloakrs-scan`
+  (`language: system`, exit 0/1/2) prints counts per file, `scan` prints raw values; no inline
+  suppression (only `allow_list` in `.cloakrs.toml`); no German phone, plate or RVNR detectors;
+  one main author. Check: `cargo install cloakrs-cli --version 0.4.0 --locked`, then
+  `cloakrs scan t.txt --locale de` on synthetic values — expected hits: `DE89 3704 0044 0532 0130
+  00` and `DE89370400440532013000` (ISO example), `65929970489` (published example); expected
+  misses: `DE88 3704 0044 0532 0130 00`, `65929970480` (bad check digit), `12345678903` (valid
+  check digit, fails the digit rule). Pin the version in `.pre-commit-config.yaml`.
+- `--summary` lists tests removed or newly skipped compared with the base branch's JUnit report
+  (language-generic, more precise than deleted lines under `tests/`). Trigger: an agent silently
+  removed or skipped a test.
+- `lockvet` + `actions/dependency-review-action` (allow-licenses) in specward CI and the pilots
+  once an agent PR adds a dependency; pin by SHA.
+
 ## Related, outside this repo
 - `kiss` skill in `ditschi/agent-skills` (separate session, local repo
   `/home/family/documents/DIY/sbx/agent-skills`), and `plan-readiness` from ROADMAP 2.

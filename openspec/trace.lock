@@ -26,8 +26,12 @@ text_hash = "sha256:ab007ee07531dbc0c57c68afaef4e078201329bff440f70f05a962e66429
 change_id = "add-plan-readiness"
 
 [scenarios."S-FLOW-03a"]
-text_hash = "sha256:651f1243fd4b073784521d87a04f874085e19d9f552de8b2e4d0a8aba81ae581"
-change_id = "rename-decision-review"
+text_hash = "sha256:d6b6d8a2472492032abb5f3d8c5c194d6925678d92050d8a1e03086a1cb6e5ae"
+change_id = "allow-auto-merge"
+
+[scenarios."S-FLOW-03b"]
+text_hash = "sha256:272290edd4a522ca308fc43d7c7cda7d4c22fdc6619c9bf57dd83fb06ff4c9a4"
+change_id = "allow-auto-merge"
 
 [scenarios."S-TRACE-01a"]
 text_hash = "sha256:e8b7cba2a955bca58f6ae2221cedc07418b8a363267f284cc31c5c369d9fe522"
@@ -122,32 +126,48 @@ text_hash = "sha256:bc744fe1dde3de30579df73a7c65c9cab7c4eed8009197aa45e61c4642b9
 change_id = "add-spec-trace-core"
 
 [scenarios."S-TRACE-10a"]
-text_hash = "sha256:37db8e5c56acc16240154b21b59eac04a852f35ac1e8d6d6195711922adb758e"
-change_id = "add-junit-matching"
+text_hash = "sha256:72ad65f3b8834a9299000744f3e6c733b025f5103ae6137fbfa062c02eec7c19"
+change_id = "generalize-test-proof"
 
 [scenarios."S-TRACE-10b"]
-text_hash = "sha256:9b40928e919ab7627fbc62923ad25e78c28ff4f43d80e5ec3f2bf1eb91f490f2"
-change_id = "add-junit-matching"
+text_hash = "sha256:ba39086ea5187de42ae24cc0e14f15073a362d302c60afbe74053a39d7dbc993"
+change_id = "generalize-test-proof"
 
 [scenarios."S-TRACE-10c"]
-text_hash = "sha256:9410454ececfe2d3a3cfe2d6fbda56e930ec0afd2f422b94221eea3405002638"
-change_id = "add-junit-matching"
+text_hash = "sha256:62be4eb876d95f8a8385ac5452c9600b3cc9356845a26f78be0558c5f828a2c8"
+change_id = "generalize-test-proof"
 
 [scenarios."S-TRACE-10d"]
-text_hash = "sha256:6b53fb17f077a85f2ea14f9874858fef07a3ea3849b77c4ff036ad6b61477c52"
-change_id = "add-junit-matching"
+text_hash = "sha256:a3b5856a987cc86f639abad60b27edf8fa8820bf8aa07e6f9bf32b81d3e2d772"
+change_id = "generalize-test-proof"
+
+[scenarios."S-TRACE-10e"]
+text_hash = "sha256:39a1cc4dbe48e54fe84319b31d364c9581a1bf4cb149c7ee72ea32268e64f8a1"
+change_id = "generalize-test-proof"
 
 [scenarios."S-TRACE-11a"]
-text_hash = "sha256:990452058de163d9028f71aa5a35d9c8ca8ed2fe24e533b584191db4fe64e695"
-change_id = "add-junit-matching"
+text_hash = "sha256:8fabcd0b8707f9e09996613412fd77e928a49a1ea885aa29806aafae06d23642"
+change_id = "generalize-test-proof"
+
+[scenarios."S-TRACE-11b"]
+text_hash = "sha256:a91c213e37d0693e967f8a76390908e3fc27409593161ac8ee6821bb96592f6c"
+change_id = "generalize-test-proof"
 
 [scenarios."S-TRACE-12a"]
-text_hash = "sha256:d6dc850499827c34caeee38e189ff29fa50d3c671cc509fed22e7ad4c056af32"
-change_id = "add-pr-rules"
+text_hash = "sha256:44048a21c4c38f3dd306ffb2a2d0285d35b8c59c89e5893c673970a39f791304"
+change_id = "generalize-test-proof"
 
 [scenarios."S-TRACE-12b"]
-text_hash = "sha256:13feb357b6a9c0ffc3443e697d5fa62894bbf6e8a0957f6e1cff9e92d822b4b4"
-change_id = "add-pr-rules"
+text_hash = "sha256:e0651a01a891fe893d8137a529d1b7f72ec9915b9caf38889b1272ddad989146"
+change_id = "generalize-test-proof"
+
+[scenarios."S-TRACE-12c"]
+text_hash = "sha256:12a4717edf25fc6a2dc55b8fa5f871de10d65b5fc22413aab0a24096298ffe93"
+change_id = "generalize-test-proof"
+
+[scenarios."S-TRACE-12d"]
+text_hash = "sha256:28a0caf5dd90b5a6b645e982bee780fa97c54a9bebfb19f65f9e124c3d31e74b"
+change_id = "generalize-test-proof"
 
 [scenarios."S-TRACE-13a"]
 text_hash = "sha256:fc9353391a81abce5a520fc7409fbe155a89d08ebca87639fd57b187a93c870e"
@@ -168,3 +188,7 @@ change_id = "add-pr-rules"
 [scenarios."S-TRACE-15b"]
 text_hash = "sha256:f1afb6de278cea43bec06e85085586a3cd9c9e598e8c6dd89dbc64e44606a613"
 change_id = "add-pr-rules"
+
+[scenarios."S-TRACE-16a"]
+text_hash = "sha256:893844aaa7e36de4ac401b52c943eff0ce02eafadf6b1145e2e4968d3f372834"
+change_id = "generalize-test-proof"

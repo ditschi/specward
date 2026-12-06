@@ -65,7 +65,7 @@ but it does not deliberately deceive, forge or hide. Defences are chosen accordi
   The trust anchor is GitHub (§4), not signatures. Retrofitting signatures later is additive and
   cheap; revisit if the agent model changes.
 
-## 4. Trust anchor: only the human merges to `main`
+## 4. Trust anchor: the ruleset decides who merges to `main`
 
 | | Human (`ditschi`) | Agent (`ditschi-agent`, machine account) |
 |---|---|---|
@@ -73,13 +73,21 @@ but it does not deliberately deceive, forge or hide. Defences are chosen accordi
 | Read via `gh`, CI logs, issues | yes | yes |
 | Push `agent/*`, open PRs | yes | yes (CI is done before the review) |
 | Approve a PR | yes, also `gh pr review --approve` | not its own PRs (GitHub forbids self-approval) |
-| Merge to `main` | after approval + green `check` | **no** — approval missing |
+| Merge to `main` | after approval + green `check` | only via `gh pr merge --auto` under S-FLOW-03b; GitHub merges once the ruleset is met |
 | Tags | yes | no |
 
 **Ruleset `main`** (public repos): PR required, 1 approval, approval of the most recent push,
-required status check `check`, no force push, no deletion; bypass only for the admin role in
-"pull request" mode (so the human can merge own plan PRs). **Ruleset tags**: creation, update and
-deletion blocked; bypass admin only.
+required status check `check`, code owner review, no force push, no deletion; bypass only for
+the admin role in "pull request" mode (so the human can merge own plan PRs). **Ruleset tags**:
+creation, update and deletion blocked; bypass admin only.
+
+**CODEOWNERS** (`.github/CODEOWNERS`) owns the protected paths of §6 plus the health-gate files,
+so the human reviews every change there. A PR the human authors on a code-owned path needs the
+admin bypass, since nobody can approve their own PR. A project may set the approval count to 0
+("no review"); specward keeps 1. Unverified: whether GitHub enforces code owner review with 0
+required approvals (the docs are silent; michelwils/groundwork ADR 0014 saw an owner-authored PR
+merge without approval). Until a live test settles it (ROADMAP Language packs), a no-review repo
+has no CODEOWNERS guarantee.
 
 **Agent identity** (all Claude sessions are agents; the human works in a normal terminal):
 `~/.claude/settings.json` sets `env` — `GH_TOKEN` = the machine account's token (classic, scope
@@ -100,8 +108,9 @@ running the same gitleaks version over the full history (catches commits made wi
 the hook itself only scans staged changes, so CI cannot simply reuse it).
 
 **Private repos** (GitHub Free has no rulesets there): soft protection only — the AGENTS.md rule
-"never merge or push to `main`" plus the deny rules. Documented as weaker; GitHub Pro if a private
-repo becomes important.
+"never approve, no direct merge, never push `main`" plus the deny rules (no rulesets there,
+so GitHub offers no auto-merge either). Documented as weaker; GitHub Pro if a private repo becomes
+important.
 
 The ruleset is committed (`.github/rulesets/*.json`) and applied with `just ruleset` (human token).
 The required check `check` is pinned to the GitHub Actions app (`integration_id` 15368), so a
@@ -110,8 +119,12 @@ job that is green only if the test matrix and the gitleaks job are green.
 
 **Known residual risks:**
 - Workflows run from the PR head, so an agent can edit `.github/**` and neuter the check. Not
-  closed technically; `.github/**` is in the protected-path summary (§6) and the human approves
-  every PR.
+  closed technically; `.github/**` is in the protected-path summary (§6), and CODEOWNERS makes the
+  human review every `.github/**` change (in no-review repos only once the live test confirms it).
+- In a no-review repo the S-FLOW-03b summary conditions are an agent rule only (a removed or
+  skipped test outside a deleted line, or one outside `tests/`, is not listed); if it is ever
+  ignored, that is the trigger for locked-test hashes (§9). A change whose PR lists manual
+  scenarios is never auto-merged.
 - A write collaborator may approve PRs authored by others, so the agent account could approve and
   then merge a PR whose last push came from the human. The content is the human's own; AGENTS.md
   forbids it. The human merges own PRs via the admin bypass, which also skips `check`.
@@ -136,8 +149,8 @@ job that is green only if the test matrix and the gitleaks job are green.
    finds, then opens the PR. The implementation PR **must not touch
    `openspec/trace.lock`** — so an agent can never accept spec text, and spec plus code are never
    accepted in one merge.
-3. **Review.** The human reads the CI summary and the diff, then
-   `gh pr review N --approve && gh pr merge N`.
+3. **Review.** The human reads the CI summary and the diff, then approves (with auto-merge set,
+   the approval merges) or runs `gh pr review N --approve && gh pr merge N`.
 
 ### Unattended runs
 
@@ -159,8 +172,8 @@ the skill `plan-readiness` (`ditschi/agent-skills`) carries the procedures.
 - **Stop** (one-way, or a done command still failing after the third attempt): finish and commit
   the independent cards, write the question with prepared options (or the failing output,
   ≤ 40 lines) into the handoff block, push, and stop without opening a PR.
-- **Decision review** (R-FLOW-03). Once the run is done or has stopped, before approving, the
-  agent grills the human over the decision entries one at a time (`grilling` skill) and appends
+- **Decision review** (R-FLOW-03). Once the run is done or has stopped, before approving or auto-merge
+  (S-FLOW-03b lists when the agent may set it), the agent grills the human over the decision entries one at a time (`grilling` skill) and appends
   ` — confirmed` or ` — changed: <what>`; every change becomes a fix on the branch, or a follow-up
   in `openspec/ROADMAP.md` (named in the entry) when the fix needs new accepted spec text.
 
@@ -189,15 +202,36 @@ scenario between files (archive) does not change its entry.
   (plan PR rule), and every lock entry added, changed or removed must belong to a change folder
   the PR touches.
 
-**With `--junit FILE`** (CI runs the tests in the same job, so the report is fresh by construction):
-- every scenario in `openspec/specs/` with `VERIFY: test` has at least one test case whose name
-  carries its ID (`test_S_AREA_NNx_…`), and all of them passed (skipped, xfail, error, missing = no proof);
+**With `--junit PATH`** (CI runs the tests in the same job, so the report is fresh by construction;
+on a PR it tests the merge ref, so a stale branch cannot pass. That CI run is the authoritative proof;
+a local `just check` is a pre-flight, and a scoped run's report is no proof: missing scenarios fail).
+PATH is a JUnit report or a directory: every `*.xml` file under it (recursively, case-sensitive)
+is read as a JUnit report and the test cases are merged, so every XML file there must be a report
+(Gradle writes one per test class). The test proof is language-generic:
+- a test case *carries* `S-AREA-NNx` when its JUnit `name` contains the ID token
+  `test_S_AREA_NNx` (or `Test_S_AREA_NNx` for Go) anywhere, with word boundaries: before it the
+  start or a character other than a letter, digit or `_`; after it the end or a character other
+  than a letter or digit (`tests::test_S_…` from nextest, `Test_S_…/case`, `test_S_…()`,
+  `test_S_DEMO_01a opens` from Catch2/Jest). Uppercase only; the first `test_S_`/`Test_S_` at
+  such a start decides;
+- every scenario in `openspec/specs/` with `VERIFY: test` has at least one test case that
+  carries its ID, and all of them passed (skipped, xfail, error, missing = no proof);
 - a test case with an unknown or malformed scenario ID fails;
 - a skipped test case carrying the ID of a scenario that exists only in an active change fails
   (red and missing tests stay allowed there);
-- an unparsable file under `tests/` fails;
-- every test function carrying a scenario ID contains an `assert` or `pytest.raises` and is not
-  `pass`-only (AST check — the cheap guard against hollow tests);
+- hollow tests fail. The scan reads every file git tracks or that is untracked and not ignored
+  (so `--junit` needs a git repository), with a supported extension and an ID token in it.
+  Python is parsed (`ast`): the file must parse and every function carrying an ID contains an
+  `assert` or `pytest.raises`. Rust, C/C++, Go, JS/TS and Kotlin/Java use one brace rule: from
+  each ID token, the body runs from the next `{` to its matching `}` (braces in `"…"` strings,
+  `//` and `/* */` comments do not count) and must contain one of the language's assertion
+  tokens outside strings and comments (table in R-TRACE-12); a token without a later `{` or a
+  matching `}` fails the file. The brace rule is a heuristic with known limits: char literals
+  with braces, Rust raw strings, backtick strings, asserts in helper functions,
+  `#[should_panic]`, Kotlin expression bodies, an ID in a comment. Packs set conventions that
+  keep tests inside the rule (`assert!(r.is_err())`, block bodies in Kotlin);
+- an ID test case whose test name the scan did not find (unsupported language, generated name)
+  warns "assertion not checked"; the exit code stays the same;
 - `VERIFY: manual` scenarios are counted in the summary line (`N verified, M manual`); listing
   the ones a PR adds or changes is the job of `--summary`.
 
@@ -212,7 +246,8 @@ Output: green = 1 line, red ≤ 40 lines. Exit codes 0 ok, 1 gate failed, 2 usag
 ## 7. Project files
 
 ```
-AGENTS.md                      ~40 lines: commands, workflow, git rules, "never merge/push main"
+AGENTS.md                      ~40 lines: commands, workflow, git rules, "never approve, auto-merge only under S-FLOW-03b, never push main"
+.github/CODEOWNERS             the human owns the protected paths (§4)
 .claude/settings.json          hand-written: permissions.deny for the protected paths
 .pre-commit-config.yaml        gitleaks (plus formatters if wanted)
 .github/workflows/ci.yml       gitleaks, lint, tests (JUnit), health gate, specward check --base … --junit … --summary …
@@ -226,7 +261,13 @@ tools/health_gate.py           absolute code health gate (`just health-gate`, §
 ```
 
 CI installs `specward` from a pinned tag (`uv tool install git+…@<tag>`); `ci.yml` is a protected
-path. No template generator yet: a new project copies these files by hand (§9).
+path. Language support (the hollow-test scan) is built into specward; there is no per-language
+setting. Language packs are the project files that produce the JUnit report and teach the agent
+the naming rule (AGENTS snippet, justfile recipes, CI job, runner config). They form a Copier
+template in `packs/` (`packs/common/` plus `packs/<lang>/`), extracted from the pilots; a project
+runs `uvx copier copy` and later `copier update` from the tag CI pins, and
+`.copier-answers.yml` records its languages. Until the first pack exists, a new project copies
+these files by hand.
 
 ## 8. Quality of the specward itself
 
@@ -250,8 +291,9 @@ path. No template generator yet: a new project copies these files by hand (§9).
 | Locked-test hashes in `trace.lock` | an agent weakened an existing test and review missed it |
 | `setup`, `sync`, `doctor`, `migrate`, `usage`, `specward hook` (FINAL #3, #4) | the same manual setup step went wrong twice; `just ruleset` comes first |
 | VERIFY values beyond `test`/`manual`, evidence files, `run-check`, `examples` (FINAL §3.3) | first firmware or homelab project |
-| Copier template, packs, Lite/Voll tiers (FINAL §7); pack gate recipes run once per change, not per card (§5) | second real project built with the specward |
+| Lite/Voll tiers (FINAL §7) | second real project built with the specward |
 | Voll skills, reviewer subagents, model routing, context hooks (FINAL §5, EFFICIENCY) | measured need; efficiency settings are personal Claude config, not specward code |
 | Example-row count check, `art:` / `kind:` front matter | a concrete failure it would have caught |
 | Code health gate files (`.aihealth.toml`, `.aihealth-allow`, `tools/health_gate.py`) in `PROTECTED` | an agent edited the gate |
 | Ratchet code health gate (no new or worsened finding, count not above the merge base) | a repo with findings adopts the strict v1 standard |
+| Proof across runs: "affected scenarios" mode or a proof cache keyed by the tree hash of the test inputs (GuardedSleep test-efficiency analysis, 2026-12-05) | a specward project's full CI test run takes over ~15 min, or its CI path-filters test jobs |

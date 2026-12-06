@@ -49,7 +49,7 @@ def require_commit(root: Path, ref: str) -> None:
 
 def run_git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     cmd = ["git", "-C", str(root), "-c", "core.quotepath=off", *args]
-    return subprocess.run(cmd, capture_output=True, text=True)
+    return subprocess.run(cmd, capture_output=True, text=True, errors="surrogateescape")
 
 
 def merge_base(root: Path, ref: str) -> str:
@@ -63,6 +63,14 @@ def changed_files(root: Path, rev: str) -> list[str]:
     """Files changed by the commits since `rev` (renames count as delete plus add)."""
     out = run_git(root, "diff", "--name-only", "--no-renames", rev, "HEAD")
     return out.stdout.splitlines()
+
+
+def source_files(root: Path) -> list[str]:
+    """Files git tracks or that are untracked and not ignored (R-TRACE-12)."""
+    out = run_git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if out.returncode != 0:
+        raise UsageError("--junit needs a git repository")
+    return sorted(set(out.stdout.split("\0")) - {""})
 
 
 def lock_at(root: Path, rev: str) -> dict[str, lock.Entry]:
@@ -171,14 +179,18 @@ class _Index:
             if sid not in self.entries or self.entries[sid].change_id != cid
         ]
 
-    def proof_errors(self, root: Path, junit: Path) -> tuple[list[str], str]:
-        """Test proof errors and the `N verified, M manual` part of the summary."""
+    def proof_errors(
+        self, root: Path, reports: list[Path], warnings: list[str]
+    ) -> tuple[list[str], str]:
+        """Test proof errors (warnings appended) and the `N verified, M manual` summary part."""
         required = sorted(sid for sid, s in self.in_spec.items() if s.verify == "test")
         manual = sum(s.verify == "manual" for s in self.in_spec.values())
         known = self.in_spec.keys() | self.in_delta.keys()
         delta_only = self.in_delta.keys() - self.in_spec.keys()
-        found, verified = proof.check_report(junit, required, known, delta_only)
-        return found + proof.hollow_tests(root), f", {verified} verified, {manual} manual"
+        report = proof.check_report(reports, required, known, delta_only)
+        scan = proof.hollow_tests(root, source_files(root))
+        warnings += proof.unchecked(report.cases, scan.names)
+        return report.errors + scan.errors, f", {report.verified} verified, {manual} manual"
 
     def counts(self, verified: str, drafts: int) -> str:
         accepted = len(self.in_spec.keys() & self.entries.keys())
@@ -200,12 +212,23 @@ def _open_questions(files: list[spec.ParsedFile]) -> list[str]:
     return [f"{pf.file}:{no}: open question" for pf in files for no in pf.open_lines]
 
 
-def _require_inputs(root: Path, base: str | None, junit: Path | None) -> None:
+def junit_reports(junit: Path) -> list[Path]:
+    """The `--junit` file, or every `*.xml` file under the `--junit` directory (R-TRACE-10)."""
+    if not junit.exists():
+        raise UsageError(f"--junit {junit.as_posix()}: no such file")
+    if not junit.is_dir():
+        return [junit]
+    if reports := sorted(junit.rglob("*.xml")):
+        return reports
+    raise UsageError(f"--junit {junit.as_posix()}: no JUnit report")
+
+
+def _require_inputs(root: Path, base: str | None, junit: Path | None) -> list[Path]:
+    """Usage errors first; returns the JUnit reports to read (none without `--junit`)."""
     require_openspec(root)
     if base is not None:
         require_commit(root, base)
-    if junit is not None and not junit.is_file():
-        raise UsageError(f"--junit {junit.as_posix()}: no such file")
+    return junit_reports(junit) if junit is not None else []
 
 
 def _index_specs(specs: list[spec.ParsedFile], errors: list[str]) -> dict[str, spec.Scenario]:
@@ -238,7 +261,7 @@ def _index_deltas(deltas: list[tuple[str, spec.ParsedFile]], ix: _Index, errors:
 
 def check(root: Path, base: str | None = None, junit: Path | None = None) -> Result:
     """Default check, stricter against a base commit, test proof with a JUnit report."""
-    _require_inputs(root, base, junit)
+    reports = _require_inputs(root, base, junit)
     errors: list[str] = []
     warnings: list[str] = []
     specs = parse_dir(root, paths.SPECS, errors, delta=False)
@@ -257,7 +280,7 @@ def check(root: Path, base: str | None = None, junit: Path | None = None) -> Res
 
     verified = ""
     if junit is not None:
-        found, verified = ix.proof_errors(root, junit)
+        found, verified = ix.proof_errors(root, reports, warnings)
         errors += found
     counts = ix.counts(verified, len(drafts))
     if base is not None and junit is None:

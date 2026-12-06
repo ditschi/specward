@@ -94,5 +94,5 @@ def write(root: Path, base: str, out: Path) -> None:
         f"- manual scenarios to tick: {_items(_manual(root, cids, new))}",
         f"- trace.lock: {lock_line}",
     ]
-    with out.open("a", encoding="utf-8") as fh:
+    with out.open("a", encoding="utf-8", errors="backslashreplace") as fh:
         fh.write("\n".join(lines) + "\n")

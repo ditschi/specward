@@ -6,7 +6,7 @@ Status: changes 1a–1c implement everything below except `just ruleset` (planne
 ## `specward check`
 
 ```
-specward check [--root DIR] [--base REF] [--junit FILE] [--summary FILE]
+specward check [--root DIR] [--base REF] [--junit PATH] [--summary FILE]
 ```
 
 Checks specs, `openspec/trace.lock` and test results.
@@ -15,7 +15,7 @@ Checks specs, `openspec/trace.lock` and test results.
 |---|---|
 | (none) | Parse all specs and active change deltas; lock entries must match their scenario's hash; scenarios in `openspec/specs/` must be accepted; unaccepted change scenarios warn. Works offline. |
 | `--base REF` | PR mode: everything must be accepted, `> OPEN:` fails, and a PR that changes `trace.lock` may touch only `openspec/changes/**` (plan PR rule); every lock entry added, changed or removed belongs to a change folder the PR touches. |
-| `--junit FILE` | Every accepted `VERIFY: test` scenario in `openspec/specs/` needs passing test cases named with its ID; unknown IDs fail; ID tests must assert something; unparsable test files fail; a skipped test of a scenario that exists only in an active change fails. Counts `VERIFY: manual` scenarios in the summary line. |
+| `--junit PATH` | PATH is a JUnit report or a directory (all `*.xml` files under it are merged). Every accepted `VERIFY: test` scenario in `openspec/specs/` needs passing test cases whose name contains its ID token (`test_S_AREA_NNx`, or `Test_S_AREA_NNx` for Go, anywhere with word boundaries); unknown or malformed IDs fail; ID tests must assert something (Python via `ast`, Rust/C/C++/Go/JS/TS/Kotlin/Java via the brace rule, DESIGN §6); unparsable files with ID tests fail; a skipped test of a scenario that exists only in an active change fails. An ID test case whose test name the scan did not find warns "assertion not checked". Needs a git repository (the scan reads tracked and untracked-not-ignored files). Counts `VERIFY: manual` scenarios in the summary line. |
 | `--summary FILE` | Needs `--base`. Append a markdown summary (protected paths touched, existing test files with deleted lines, manual scenarios of the changes the PR touches, lock changes). Warnings only: errors, output and exit code stay the same. |
 | `--root DIR` | Repository root (default: current directory). |
 
@@ -47,5 +47,5 @@ errors or `> OPEN:` lines. Commit the resulting `openspec/trace.lock` in the pla
 | `just ruleset` (planned) | apply the committed GitHub ruleset JSON and invite the agent account via `gh api` |
 | `just mutation` (specward repo only) | `mutmut` on `src/specward/`, report only |
 
-Not commands (handled elsewhere): merge → GitHub after approval; push → plain `git push`, guarded
+Not commands (handled elsewhere): merge → GitHub once the ruleset is met (the human's merge, or auto-merge set by the agent under S-FLOW-03b); push → plain `git push`, guarded
 by push protection and gitleaks; archive → `git mv` (or the OpenSpec CLI) in the last card.

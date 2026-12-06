@@ -35,11 +35,21 @@ def safe_path(root: Path, rel: str) -> Path:
     return path
 
 
-def read_text(root: Path, rel: str) -> str:
-    """Text of a regular UTF-8 file inside root, reached without symlinks."""
+def _regular_file(root: Path, rel: str) -> Path:
     path = safe_path(root, rel)
     if not path.is_file():
         raise PathError(f"{rel}: not a regular file")
+    return path
+
+
+def read_bytes(root: Path, rel: str) -> bytes:
+    """Content of a regular file inside root, reached without symlinks."""
+    return _regular_file(root, rel).read_bytes()
+
+
+def read_text(root: Path, rel: str) -> str:
+    """Text of a regular UTF-8 file inside root, reached without symlinks."""
+    path = _regular_file(root, rel)
     try:
         return path.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:

@@ -54,6 +54,9 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
     health-gate` in `just check`, pre-push hook, CI with `--trusted-ref origin/main`) on
     `agent/code-health-5c`. Upstream fixes for epatel/ai-health#11/#12: epatel/ai-health#13; bump
     the aihealth pin after its release, then drop the lock files from `.aihealth-allow`.
+11. **`allow-auto-merge`** (process change, no CLI code): plan merged (#34), implementation
+    merged (#35), decision review fixes (D5, D7, D8) in a follow-up mini PR. Next: the human runs
+    `just ruleset` (adds `require_code_owner_review`) in a normal terminal.
 
 ## Open points (not blocking)
 
