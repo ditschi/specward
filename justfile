@@ -32,9 +32,10 @@ health:
 health-gate:
     uv run python tools/health_gate.py
 
-# Mutation testing of src/specward/ (report only: survivors never fail the run)
-mutation:
-    uv run mutmut run | tr '\r' '\n' | tail -n 1
+# Mutation testing of src/specward/ (report only: survivors never fail the run).
+# Optional mutant-name globs limit the run, e.g. `just mutation "specward.trace*"`.
+mutation *names:
+    uv run mutmut run {{names}} | tr '\r' '\n' | tail -n 1
     uv run mutmut export-cicd-stats >/dev/null
     python3 -c "import json; s = json.load(open('mutants/mutmut-cicd-stats.json')); print(f\"mutation score: {s['killed']}/{s['total']} killed, {s['survived']} survived, {s['suspicious']} suspicious\")"
     uv run mutmut results

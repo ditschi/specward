@@ -140,7 +140,10 @@ job that is green only if the test matrix and the gitleaks job are green.
    human reviews, runs `specward accept <id>` in their own terminal, commits `openspec/trace.lock`,
    approves and merges. A plan PR touches only `openspec/changes/<id>/**` and `openspec/trace.lock`.
 2. **Implementation PR.** An agent branches `agent/<id>` from `main` and works card by card: each
-   card starts with a red test committed separately (`test: …`), then the implementation (`feat: …`).
+   card starts with a red test committed separately (`test: …`), then the implementation (`feat: …`);
+   between cards only that card's test runs. Gates run once, at the end, in the background:
+   `just check`, mutation on the changed modules, screenshots once per package. All gaps are
+   closed in one go, then the agent pushes; CI is the gate, Auto-fix gets at most 3 rounds.
    The last card archives the change (delta merged into `openspec/specs/`, folder moved to
    `openspec/changes/archive/`). The agent reviews the whole branch diff for bugs, fixes what it
    finds, then opens the PR. The implementation PR **must not touch
@@ -268,10 +271,12 @@ these files by hand.
 
 ## 8. Quality of the specward itself
 
-- `just check` (lint + tests + `specward check` on its own specs) green before every push.
+- `just check` (lint + tests + `specward check` on its own specs) once per change, at the end (§5).
 - Attack fixtures (the eager-intern shortcuts above) are ordinary tests.
-- Mutation testing: `mutmut` on `src/specward/` as a nightly / manual CI job, report-only at first,
-  a threshold becomes a gate once the score is stable. For projects: opt-in, changed files only,
+- Mutation testing: `mutmut` on `src/specward/` as a nightly / manual CI job, report-only at first;
+  a threshold becomes a gate once the score is stable. Agents run it once per change on the
+  changed modules (`just mutation "specward.<module>*"`, §5), never per card: a full run costs
+  about an hour and per card it found little. For projects: opt-in, changed files only,
   report-only — switch on when a hollow test was seen or the code is critical (e.g. firmware).
 - Code health: zero findings under the shared profile "strict v1" (`.aihealth.toml`, aihealth §2),
   enforced by `tools/health_gate.py` (`just check`, pre-push, CI with profile and allowlist read
