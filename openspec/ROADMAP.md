@@ -8,6 +8,7 @@ Everything not listed here is deferred until a real need shows up (DESIGN §9).
 ## 0. Close the merge path — done 2026-12-02
 Before this, agents ran with the human's `gh` token and SSH key, and the `main` ruleset required
 0 approvals and no status check, so an agent could merge its own PR. Mini, no change folder.
+Setup steps for a new machine: [`docs/setup.md`](../docs/setup.md).
 - Machine account `ditschi-agent` (2FA, SSH key, classic token `repo`), write collaborator.
 - `~/.claude/settings.json`: `env` (`GH_TOKEN`, `GIT_SSH_COMMAND`, `GH_CONFIG_DIR`), a
   `SessionStart` hook for `SSH_AUTH_SOCK=/dev/null`, and `permissions.deny` (`gh auth`, `secret-tool`, `~/.config/gh/**`).

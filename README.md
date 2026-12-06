@@ -18,6 +18,7 @@ see [`openspec/ROADMAP.md`](openspec/ROADMAP.md) for what follows.
 
 - [`docs/design/DESIGN.md`](docs/design/DESIGN.md) — target design (after the KISS review).
 - [`docs/cli.md`](docs/cli.md) — CLI reference.
+- [`docs/setup.md`](docs/setup.md) — machine setup for agent sessions (`ditschi-agent`).
 - [`docs/design/kiss-review.md`](docs/design/kiss-review.md) — review record and decisions.
 - [`docs/design/archive/`](docs/design/archive/) — earlier design FINAL v6 (German), background only.
 
