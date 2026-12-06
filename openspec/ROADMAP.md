@@ -237,7 +237,7 @@ specward tag in `ci.yml` and the AGENTS snippet change with every release (DESIG
 use `uvx copier copy`/`copier update`, Copier is no specward dependency.
 - `packs/common` AGENTS snippet = the "Efficiency" section of specward's AGENTS.md (test-efficiency
   rules from GuardedSleep AGENTS.md §10.1–10.3, PR ditschi/GuardedSleep#153, plus slow gates once
-  per change, rebase only while no PR is open, Auto-fix at most 3 rounds).
+  per change, rebase only before the first push, Auto-fix at most 3 rounds).
 - One source: specward itself consumes `packs/common` via Copier like any project, so its
   AGENTS.md "Efficiency" section is rendered from the pack, not kept twice.
 - The CI job that feeds `specward check --junit` runs the full test suite, never path-filtered:

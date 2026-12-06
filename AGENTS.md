@@ -37,9 +37,8 @@ Everything in this repo is English: code, comments, commits, docs, specs.
 - While iterating run only the current card's tests (`just test -k <scenario ID>`), never the
   full suite between cards. Give long commands a deadline; no polling loops.
 - After the last edit, in this order:
-  1. Update the branch: no PR open yet → `git fetch && git rebase origin/main`; PR open →
-     `git fetch && git merge origin/main`. Never force-push: a branch pushed without a PR (stopped
-     run) is merged too. CI tests the PR merged with `main`.
+  1. Update the branch: never pushed → `git fetch && git rebase origin/main`; already pushed →
+     `git fetch && git merge origin/main` (never force-push). CI tests the PR merged with `main`.
   2. Slow gates once, in the background, in parallel with the diff review: `just check`,
      mutation on the changed modules only (`just mutation "<pkg>.<module>*"`, if source changed),
      screenshots once per package (if the project has them).
