@@ -5,7 +5,7 @@ Design source: `docs/design/DESIGN.md` (CLI: `docs/cli.md`). FINAL v6 is archive
 Everything in this repo is English: code, comments, commits, docs, specs.
 
 ## Commands
-- `just check` — lint + tests (JUnit report in `build/junit.xml`). Must be green before every push.
+- `just check` — lint + tests + gates (JUnit report in `build/junit.xml`). Once per change, at the end.
 - `just fmt` — auto-format. `just test -k <expr>` — subset of tests.
 - Dependencies: `uv add <pkg>` / `uv add --dev <pkg>`; always commit `uv.lock`.
 
@@ -23,7 +23,14 @@ Everything in this repo is English: code, comments, commits, docs, specs.
   IDs are never reused. Requirement IDs look like `R-AREA-NN`.
 - Tests carry the scenario ID in their name: `test_S_TRACE_01a_<what>()`.
 - Work card by card: each card starts with a failing test, committed separately (`test: ...`),
-  then the implementation.
+  then the implementation. Between cards run only that card's test (`just test -k S_X_01a`).
+- Gates once per change, at the end, in the background and in parallel with the diff review:
+  `just check`, `just mutation "specward.<changed module>*"` (only if `src/` changed),
+  screenshots (once per package, if the project has them). Then close all gaps in one go:
+  kill every surviving mutant in changed code with one `test:` commit; a mutant no test can kill
+  (equivalent) becomes a two-way decision entry with the reason. Push; CI is the gate.
+- After opening the PR, turn on Auto-fix. At most 3 fix rounds on red CI; then stop and put the
+  failing output (≤ 40 lines) into the handoff block.
 - Do not edit accepted spec text or `openspec/trace.lock`, and do not weaken existing tests.
   If one of them looks wrong, stop and ask. Only the human runs `specward accept`.
 - Work through `tasks.md` card by card, tick boxes as you go, keep the handoff block current.
