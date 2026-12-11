@@ -39,11 +39,24 @@ Everything in this repo is English: code, comments, commits, docs, specs.
 - Before opening a PR, review the whole branch diff (`git diff origin/main...HEAD`) for real bugs
   with the `code-review` skill (without it: a careful self-review). Fix confirmed findings (red
   test first) and list anything left open in the PR body.
-- Right before opening a PR, after the last edit: `git fetch && git rebase origin/main`, then
-  `just check`. CI tests the PR merged with current `main`, so a stale branch fails there. If
-  `main` itself is red, say so in the PR body instead of waiting.
-- After opening a PR, do not wait for or poll CI; start the next step. CI failures are fixed
-  later on the same branch (auto-fix). Iterate with `just test -k <expr>`, not repeated `just check`.
+
+## Efficiency (generic: source of the `packs/common` AGENTS snippet)
+- While iterating run only the current card's tests (`just test -k <scenario ID>`), never the
+  full suite between cards. Give long commands a deadline; no polling loops.
+- After the last edit, in this order:
+  1. Update the branch: never pushed → `git fetch && git rebase origin/main`; already pushed →
+     `git fetch && git merge origin/main` (never force-push). CI tests the PR merged with `main`.
+  2. Slow gates once, in the background, in parallel with the diff review: `just check`,
+     mutation on the changed modules only (`just mutation "<pkg>.<module>*"`, if source changed),
+     screenshots once per package (if the project has them).
+  3. Close all gaps in one go: one `test:` commit kills every surviving mutant in changed code;
+     a mutant no test can kill (equivalent) becomes a two-way decision entry with the reason.
+  4. Push and open the PR. If `main` itself is red, say so in the PR body.
+- After opening the PR, turn on Auto-fix and start the next step; never wait for or poll CI.
+  At most 3 fix rounds on red CI, then stop with the failing output (≤ 40 lines) in the handoff
+  block.
+- A change to this section also goes into ROADMAP "Language packs" (`packs/common` once it
+  exists), or the PR body says in one sentence why it is specward-only.
 
 ## Git
 - Agents commit and push only on `agent/*` branches. Never push `main`, tags, or force-push.
