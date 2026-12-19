@@ -177,6 +177,18 @@ the skill `plan-readiness` (`ditschi/agent-skills`) carries the procedures.
   ` — confirmed` or ` — changed: <what>`; every change becomes a fix on the branch, or a follow-up
   in `openspec/ROADMAP.md` (named in the entry) when the fix needs new accepted spec text.
 
+### Specs name contracts, not implementations
+
+Accepted spec text is hashed and only the human re-accepts it, so it holds what must not change
+silently: observable behavior and external contracts. Boundary test: would a user, operator or
+integrator notice if we changed it? Yes → spec. No (language, library, framework, internal module,
+test runner, CI tooling) → not in spec text; the stack is recorded where decisions live (here §2
+and its record lines, in projects a decisions file or ADRs). A spec may name a protocol, file
+format, env var or tool its users write against (R-TRACE-12 names `pytest.raises`), never what
+implements it. ID tests drive the product through its public interface (CLI, HTTP, UI, published
+API, file format), so a refactor or tool switch leaves them unchanged. Switching the language, a
+runtime dependency or the architecture across modules stays one-way (R-FLOW-02).
+
 ## 6. The gate: `specward check`
 
 One command; CLI reference in [../cli.md](../cli.md). Deterministic, stdlib only (security core).

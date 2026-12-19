@@ -230,6 +230,15 @@ touches accepted spec text (R-FLOW-03 says "before the run's PR is approved"). A
 - specward itself keeps the required approval; projects may choose "no review".
 - Packs get the ruleset/CODEOWNERS template (see Language packs).
 
+## 9 Specs name contracts — minis (2026-12-19)
+From the issuecraft method ("specs for behavior, ADRs for tooling", its ADR 0001), reviewed with
+KISS and an independent review. Kept: spec text names contracts, never implementations, and ID
+tests drive the product from the outside (DESIGN §5); a `plan-readiness` probe check for
+implementation names in spec text. Left out until a tool switch under the method has really run:
+ADR files and status, spec scenarios for the probe check, check support, pack templates.
+- Docs mini: DESIGN §5, AGENTS.md, `project.md`.
+- Test mini: ID tests that call only internal modules move to the CLI (`repo` fixture).
+
 ## Language packs — minis, after each pilot scaffold
 `packs/<lang>/` and `packs/common/` here: AGENTS snippet (test naming, brace-rule conventions),
 justfile recipes, CI job, runner config (e.g. nextest JUnit path), extracted from the pilots

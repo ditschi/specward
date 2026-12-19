@@ -7,6 +7,7 @@ agents: scenario IDs, one verification method per scenario, drift detection agai
 Design: `docs/design/DESIGN.md`.
 
 ## Tech stack
+Not part of any spec; decisions live in DESIGN §2 (DESIGN §5 "Specs name contracts").
 - Python ≥ 3.12, uv (`uv_build`), `src/specward/`, `argparse`
 - pytest (JUnit via `--junitxml`), hypothesis, ruff
 - just, mise; GitHub Actions
