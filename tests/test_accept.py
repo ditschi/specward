@@ -1,8 +1,10 @@
 """`specward accept`: S-TRACE-09a…09c."""
 
-import pytest
+import re
+import tomllib
 
-from specward import lock, spec, trace
+import pytest
+from conftest import Terminal
 
 OLD_HASH = "sha256:" + "1" * 64
 
@@ -36,10 +38,6 @@ WHILE heating is on, the system SHALL open the valve below the band.
 """
 
 
-def no_input(_prompt: str) -> str:
-    raise AssertionError("must not prompt")
-
-
 @pytest.fixture
 def demo(repo):
     repo.write_delta("add-demo", "demo", DELTA)
@@ -48,16 +46,21 @@ def demo(repo):
 
 
 @pytest.mark.parametrize(
-    ("isatty", "env"),
-    [(False, {}), (True, {"CI": "true"})],
+    "term",
+    [Terminal(answer=None, tty=False), Terminal(answer=None, ci=True)],
     ids=["stdin-not-tty", "ci-env-set"],
 )
-def test_S_TRACE_09a_refuses_to_run_without_a_human(demo, capsys, isatty, env):
+def test_S_TRACE_09a_refuses_to_run_without_a_human(demo, term):
     before = demo.lock_path.read_bytes()
-    code = trace.accept(demo.root, "add-demo", stdin_isatty=isatty, env=env, input_fn=no_input)
+    code, out = demo.accept("add-demo", term)
     assert code == 2
-    assert "accept is a human action" in capsys.readouterr().out
+    assert "accept is a human action" in out
     assert demo.lock_path.read_bytes() == before
+
+
+def _listed_hashes(out: str) -> dict[str, str]:
+    """Hash prefixes `accept` shows the human, by scenario ID."""
+    return dict(re.findall(r"^\s+\w+\s+(S-\S+)\s.*\s([0-9a-f]{12})$", out, re.MULTILINE))
 
 
 @pytest.mark.parametrize(
@@ -65,25 +68,29 @@ def test_S_TRACE_09a_refuses_to_run_without_a_human(demo, capsys, isatty, env):
     ["yes", " yes ", "y", "", "no"],
     ids=["yes", "yes-padded", "y", "empty", "no"],
 )
-def test_S_TRACE_09b_only_yes_writes_the_lock(demo, capsys, answer):
+def test_S_TRACE_09b_only_yes_writes_the_lock(demo, answer):
     before = demo.lock_path.read_bytes()
-    prompts = []
-
-    def answer_fn(prompt: str) -> str:
-        prompts.append(prompt)
-        return answer
-
-    trace.accept(demo.root, "add-demo", stdin_isatty=True, env={}, input_fn=answer_fn)
-    assert len(prompts) == 1
+    code, out = demo.accept("add-demo", Terminal(answer=answer))
+    assert out.count('Type "yes"') == 1
     if answer.strip() != "yes":
+        assert code == 1
         assert demo.lock_path.read_bytes() == before
         return
-    delta_hashes = {s.id: s.text_hash for s in spec.parse(DELTA, "x").scenarios}
-    assert lock.read_lock(demo.lock_path) == {
-        "S-DEMO-02a": lock.Entry(delta_hashes["S-DEMO-02a"], "add-demo"),
-        "S-DEMO-01a": lock.Entry(delta_hashes["S-DEMO-01a"], "add-demo"),
-        "S-DEMO-01b": lock.Entry(OLD_HASH, "add-old"),
+    assert code == 0
+    table = tomllib.loads(demo.lock_path.read_text(encoding="utf-8"))["scenarios"]
+    assert table["S-DEMO-01b"] == {"text_hash": OLD_HASH, "change_id": "add-old"}
+    assert {sid: e["change_id"] for sid, e in table.items()} == {
+        "S-DEMO-02a": "add-demo",
+        "S-DEMO-01a": "add-demo",
+        "S-DEMO-01b": "add-old",
     }
+    shown = _listed_hashes(out)
+    assert shown.keys() == {"S-DEMO-02a", "S-DEMO-01a"}
+    for sid, prefix in shown.items():
+        assert table[sid]["text_hash"][7:19] == prefix
+    _, check_out = demo.run("check")
+    assert "S-DEMO-02a" not in check_out
+    assert "S-DEMO-01a" not in check_out
 
 
 ADDED_ONLY = DELTA.split("## MODIFIED")[0]
@@ -104,14 +111,12 @@ ADDED_ONLY = DELTA.split("## MODIFIED")[0]
     ],
     ids=["unknown-change", "open-question", "parse-error", "nothing-to-accept"],
 )
-def test_S_TRACE_09c_refuses_changes_that_are_not_ready(
-    repo, capsys, change_id, delta, code, reason
-):
+def test_S_TRACE_09c_refuses_changes_that_are_not_ready(repo, change_id, delta, code, reason):
     if delta is not None:
         repo.write_delta(change_id, "demo", delta)
     repo.write_lock({"S-DEMO-01b": (OLD_HASH, "add-old")})
     before = repo.lock_path.read_bytes()
-    got = trace.accept(repo.root, change_id, stdin_isatty=True, env={}, input_fn=no_input)
+    got, out = repo.accept(change_id, Terminal(answer=None))
     assert got == code
-    assert reason in capsys.readouterr().out
+    assert reason in out
     assert repo.lock_path.read_bytes() == before
