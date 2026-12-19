@@ -34,7 +34,8 @@ Everything in this repo is English: code, comments, commits, docs, specs.
 - After opening the PR, turn on Auto-fix. At most 3 fix rounds on red CI; then stop and put the
   failing output (≤ 40 lines) into the handoff block.
 - Do not edit accepted spec text or `openspec/trace.lock`, and do not weaken existing tests.
-  If one of them looks wrong, stop and ask. Only the human runs `specward accept`.
+  If one of them looks wrong, stop and ask. Only the human runs `specward accept`; in a plan PR
+  the agent then commits and pushes the `trace.lock` that `accept` wrote, unchanged (DESIGN §5).
 - Work through `tasks.md` card by card, tick boxes as you go, keep the handoff block current.
 - Before opening a PR, review the whole branch diff (`git diff origin/main...HEAD`) for real bugs
   with the `code-review` skill (without it: a careful self-review). Fix confirmed findings (red
