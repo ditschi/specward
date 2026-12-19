@@ -1,13 +1,19 @@
 """Parser and text hash: S-TRACE-01a…01f, S-TRACE-02a…02b."""
 
+import contextlib
+import io
 import re
 import string
+import tempfile
+from pathlib import Path
 
 import pytest
-from hypothesis import given
+from conftest import run_accept
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from specward import spec
+from specward.cli import main
 
 SPEC = """\
 ---
@@ -179,9 +185,15 @@ def test_S_TRACE_01f_front_matter_is_flat(repo, front_matter, error):
         assert error in out
 
 
-# --- text hash -------------------------------------------------------------------------------
+# --- text hash (through `accept` and `check`) ----------------------------------------------
 
-TOKEN_CHARS = string.ascii_letters + string.digits + string.punctuation + "äöüß°\u2013€"
+# No `#`, backtick, `~` or `>`: generated lines must not form headings, fences or OPEN lines.
+TOKEN_CHARS = (
+    string.ascii_letters
+    + string.digits
+    + string.punctuation.translate(str.maketrans("", "", "#`~>"))
+    + "äöüß°\u2013€"
+)
 tokens = st.text(alphabet=TOKEN_CHARS, min_size=1, max_size=6)
 lines_of_tokens = st.lists(st.lists(tokens, min_size=1, max_size=5), min_size=1, max_size=6)
 spaces = st.text(alphabet=" \t", min_size=1, max_size=3)
@@ -200,11 +212,37 @@ def layouts(draw, lines):
     return newline.join(out) + draw(st.sampled_from(["", newline]))
 
 
+def _delta(req: str, block: str) -> str:
+    return (
+        "## ADDED Requirements\n\n### Requirement: R-DEMO-01 Valve control\n"
+        f"{req}\n#### Scenario: [S-DEMO-01a] Valve opens\n{block}\n- **VERIFY**: test\n"
+    )
+
+
+def _accept_then_edit(accepted: str, edited: str) -> tuple[int, str, str]:
+    """Accept `accepted` as change add-demo, replace the delta with `edited`, run `check`."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        delta = root / "openspec/changes/add-demo/specs/demo/spec.md"
+        delta.parent.mkdir(parents=True)
+        delta.write_bytes(accepted.encode("utf-8"))
+        code, out = run_accept(root, "add-demo")
+        assert code == 0, out
+        lock = (root / "openspec/trace.lock").read_text(encoding="utf-8")
+        delta.write_bytes(edited.encode("utf-8"))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = main(["check", "--root", str(root)])
+        return code, out.getvalue(), lock
+
+
+@settings(deadline=None)
 @given(st.data(), lines_of_tokens, lines_of_tokens)
 def test_S_TRACE_02a_whitespace_only_edits_keep_the_hash(data, req, block):
-    first = spec.text_hash(data.draw(layouts(req)), data.draw(layouts(block)))
-    second = spec.text_hash(data.draw(layouts(req)), data.draw(layouts(block)))
-    assert first == second
+    first = _delta(data.draw(layouts(req)), data.draw(layouts(block)))
+    second = _delta(data.draw(layouts(req)), data.draw(layouts(block)))
+    code, out, _ = _accept_then_edit(first, second)
+    assert code == 0, out
 
 
 @st.composite
@@ -221,17 +259,38 @@ def one_char_edit(draw, text):
     return text[:i] + char + text[i + 1 :]
 
 
+@settings(deadline=None)
 @given(st.data(), lines_of_tokens, lines_of_tokens, st.booleans())
 def test_S_TRACE_02b_any_visible_edit_changes_the_hash(data, req_lines, block_lines, edit_req):
     req, block = data.draw(layouts(req_lines)), data.draw(layouts(block_lines))
-    original = spec.text_hash(req, block)
     if edit_req:
-        edited = spec.text_hash(data.draw(one_char_edit(req)), block)
+        edited = _delta(data.draw(one_char_edit(req)), block)
     else:
-        edited = spec.text_hash(req, data.draw(one_char_edit(block)))
-    assert edited != original
-    assert re.fullmatch(r"sha256:[0-9a-f]{64}", original)
-    assert re.fullmatch(r"sha256:[0-9a-f]{64}", edited)
+        edited = _delta(req, data.draw(one_char_edit(block)))
+    code, out, lock = _accept_then_edit(_delta(req, block), edited)
+    assert code == 1
+    assert "S-DEMO-01a: text changed since acceptance" in out
+    assert re.search(r'text_hash = "sha256:[0-9a-f]{64}"\n', lock)
+
+
+NAMED = "## ADDED Requirements\n\n" + BASE.replace("- **VERIFY**: test\n", "")
+
+
+@pytest.mark.parametrize(
+    ("accepted", "edited"),
+    [
+        ("- **VERIFY**: test\n", "- **VERIFY**: manual\n"),
+        (
+            "| Temp |\n|---|\n| 20.6 |\n- **VERIFY**: test\n",
+            "| Temp |\n|---|\n| 20.7 |\n- **VERIFY**: test\n",
+        ),
+    ],
+    ids=["verify-line", "table-cell"],
+)
+def test_S_TRACE_02b_verify_line_and_table_cell_change_the_hash(accepted, edited):
+    code, out, _ = _accept_then_edit(NAMED + accepted, NAMED + edited)
+    assert code == 1
+    assert "S-DEMO-01a: text changed since acceptance" in out
 
 
 @pytest.mark.parametrize(
@@ -243,6 +302,7 @@ def test_S_TRACE_02b_any_visible_edit_changes_the_hash(data, req_lines, block_li
     ids=["non-heading-hash-line", "hash-line-in-code-fence"],
 )
 def test_S_TRACE_02b_hash_lines_that_are_not_headings_stay_in_the_scenario(extra, edited):
-    original, changed = spec.parse(BASE + extra, PATH), spec.parse(BASE + edited, PATH)
-    assert original.errors == changed.errors == []
-    assert original.scenarios[0].text_hash != changed.scenarios[0].text_hash
+    delta = "## ADDED Requirements\n\n" + BASE
+    code, out, _ = _accept_then_edit(delta + extra, delta + edited)
+    assert code == 1
+    assert "S-DEMO-01a: text changed since acceptance" in out

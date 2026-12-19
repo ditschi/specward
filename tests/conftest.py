@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
+import os
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+from unittest import mock
 
 import pytest
 
@@ -18,6 +22,45 @@ JUNIT_CHILD = {
     "skipped": '<skipped type="pytest.skip" message="skipped" />',
     "error": '<error message="fixture failed">trace</error>',
 }
+
+
+class _Stdin(io.StringIO):
+    def __init__(self, tty: bool) -> None:
+        super().__init__()
+        self.tty = tty
+
+    def isatty(self) -> bool:
+        return self.tty
+
+
+@dataclass(frozen=True)
+class Terminal:
+    """How `specward accept` is run: the human's answer (None: must not prompt), TTY, CI env."""
+
+    answer: str | None = "yes"
+    tty: bool = True
+    ci: bool = False
+
+    def input(self, prompt: str) -> str:
+        print(prompt)
+        if self.answer is None:
+            raise AssertionError("must not prompt")
+        return self.answer
+
+
+def run_accept(root: Path, change_id: str, term: Terminal = Terminal()) -> tuple[int, str]:
+    """Run `specward accept` through the CLI; return (exit code, stdout + stderr)."""
+    out = io.StringIO()
+    env = {k: v for k, v in os.environ.items() if k != "CI"} | ({"CI": "true"} if term.ci else {})
+    with (
+        mock.patch.dict(os.environ, env, clear=True),
+        mock.patch("sys.stdin", _Stdin(term.tty)),
+        mock.patch("builtins.input", term.input),
+        contextlib.redirect_stdout(out),
+        contextlib.redirect_stderr(out),
+    ):
+        code = main(["accept", "--root", str(root), "--", change_id])
+    return code, out.getvalue()
 
 
 @dataclass
@@ -101,6 +144,9 @@ class Repo:
             code = exc.code if isinstance(exc.code, int) else 2
         captured = self.capsys.readouterr()
         return code, captured.out + captured.err
+
+    def accept(self, change_id: str, term: Terminal = Terminal()) -> tuple[int, str]:
+        return run_accept(self.root, change_id, term)
 
     @staticmethod
     def _write(path: Path, text: str) -> Path:

@@ -4,6 +4,7 @@ import os
 import shutil
 
 import pytest
+from conftest import Terminal
 
 from specward import spec
 
@@ -233,13 +234,8 @@ def test_S_TRACE_07a_symlinks_are_rejected(repo, rel, target):
     ids=["add-demo", "fix-2", "dotdot", "Add_Demo", "dash-x"],
 )
 def test_S_TRACE_07b_invalid_change_ids_are_rejected(repo, change_id, ok):
-    from specward import trace
-
     # As argument of `specward accept`.
-    code = trace.accept(
-        repo.root, change_id, stdin_isatty=True, env={}, input_fn=lambda _prompt: "no"
-    )
-    out = repo.capsys.readouterr().out
+    code, out = repo.accept(change_id, Terminal(answer="no"))
     if ok:
         assert "invalid change ID" not in out
     else:

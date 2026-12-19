@@ -3,9 +3,6 @@
 import pytest
 from test_check import DELTA_ADDED, SPEC, accepted
 
-from specward import summary
-from specward.lock import Entry
-
 DELTA = "openspec/changes/add-demo/specs/demo/spec.md"
 
 
@@ -126,6 +123,18 @@ def _lock_changed(repo):
     repo.write_lock(entries)
 
 
+def _lock_added_and_changed(repo):
+    other = "sha256:" + "f" * 64
+    entries = accepted(SPEC) | accepted(DELTA_ADDED, "add-demo")
+    entries |= {"S-DEMO-01a": (other, "add-old"), "S-DEMO-01b": (other, "add-old")}
+    repo.write_lock(entries)
+
+
+def _binary_test_file_changed(repo):
+    """`git diff --numstat` prints `-` instead of a count for binary files."""
+    (repo.root / "tests/data.bin").write_bytes(b"\x00\x02")
+
+
 @pytest.mark.parametrize(
     ("change", "line"),
     [
@@ -136,6 +145,11 @@ def _lock_changed(repo):
         (_manual_tasks, "- manual scenarios to tick: S-DEMO-02b"),
         (_manual_archived, "- manual scenarios to tick: S-DEMO-02b"),
         (_lock_changed, "- trace.lock: added S-DEMO-02a; removed S-DEMO-01b"),
+        (
+            _lock_added_and_changed,
+            "- trace.lock: added S-DEMO-02a; changed S-DEMO-01a, S-DEMO-01b",
+        ),
+        (_binary_test_file_changed, "- existing test files with deleted lines: none"),
         (_code_only, "- trace.lock: unchanged"),
     ],
     ids=[
@@ -146,12 +160,15 @@ def _lock_changed(repo):
         "manual-in-change",
         "manual-archived",
         "lock-changed",
+        "lock-added-and-changed",
+        "binary-test-file-changed",
         "lock-unchanged",
     ],
 )
 def test_S_TRACE_15a_summary_lists_what_a_reviewer_must_not_miss(repo, change, line):
     repo.write_spec("demo", SPEC)
     repo.write_test_file("tests/test_app.py", "def test_a():\n    x = 1\n    y = 2\n    assert 1\n")
+    (repo.root / "tests/data.bin").write_bytes(b"\x00\x01\x02")
     entries = accepted(SPEC)
     if change in (_manual_tasks, _manual_archived):
         repo.write_delta("add-demo", "demo", MANUAL_DELTA)
@@ -181,16 +198,3 @@ def test_S_TRACE_15b_summary_needs_base(based):
     code, out = based.run("check", "--summary", "build/summary.md")
     assert code == 2
     assert out.strip().splitlines() == ["specward: error: --summary needs --base"]
-
-
-def test_S_TRACE_15a_lock_line_groups_ids_by_kind():
-    old = {"S-A-01a": Entry("h1", "c"), "S-A-01b": Entry("h2", "c"), "S-A-01c": Entry("h3", "c")}
-    new = {"S-A-01a": Entry("h9", "c"), "S-A-01b": Entry("h8", "c"), "S-A-02a": Entry("h4", "c")}
-    line = summary._lock_line(old, new)
-    assert line == "added S-A-02a; changed S-A-01a, S-A-01b; removed S-A-01c"
-
-
-@pytest.mark.parametrize(("count", "deleted"), [("3", True), ("0", False), ("-", False)])
-def test_S_TRACE_15a_numstat_count_with_deletions(count, deleted):
-    """`git diff --numstat` prints `-` for binary files."""
-    assert summary._has_deletions(count) is deleted
