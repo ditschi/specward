@@ -35,7 +35,8 @@ specward accept <change-id> [--root DIR]
 
 Human only: writes the lock entries (`text_hash`, `change_id`) for every scenario in the change's
 delta. Refuses without an interactive terminal, asks for confirmation, refuses changes with parse
-errors or `> OPEN:` lines. Commit the resulting `openspec/trace.lock` in the plan PR.
+errors or `> OPEN:` lines. The agent commits and pushes the resulting `openspec/trace.lock` in the
+plan PR, so the human can approve the last push and merge without the admin bypass.
 
 ## `just` recipes (per project)
 

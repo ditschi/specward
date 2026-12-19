@@ -78,8 +78,8 @@ but it does not deliberately deceive, forge or hide. Defences are chosen accordi
 
 **Ruleset `main`** (public repos): PR required, 1 approval, approval of the most recent push,
 required status check `check`, code owner review, no force push, no deletion; bypass only for
-the admin role in "pull request" mode (so the human can merge own plan PRs). **Ruleset tags**:
-creation, update and deletion blocked; bypass admin only.
+the admin role in "pull request" mode (for PRs the human authors or pushed last; plan PRs do not
+need it, §5). **Ruleset tags**: creation, update and deletion blocked; bypass admin only.
 
 **CODEOWNERS** (`.github/CODEOWNERS`) owns the protected paths of §6 plus the health-gate files,
 so the human reviews every change there. A PR the human authors on a code-owned path needs the
@@ -137,8 +137,10 @@ job that is green only if the test matrix and the gitleaks job are green.
 
 1. **Plan PR.** A planning session (grill-me + KISS skill) writes `openspec/changes/<id>/`:
    `proposal.md` (optional, short), delta spec, `tasks.md` with cards and a handoff block. The
-   human reviews, runs `specward accept <id>` in their own terminal, commits `openspec/trace.lock`,
-   approves and merges. A plan PR touches only `openspec/changes/<id>/**` and `openspec/trace.lock`.
+   human reviews and runs `specward accept <id>` in their own terminal, in the plan PR's checkout;
+   the agent commits and pushes the resulting `openspec/trace.lock` unchanged. The human checks the
+   lock diff, approves the last push and merges; `check` must be green, no bypass. A plan PR
+   touches only `openspec/changes/<id>/**` and `openspec/trace.lock`.
 2. **Implementation PR.** An agent branches `agent/<id>` from `main` and works card by card: each
    card starts with a red test committed separately (`test: …`), then the implementation (`feat: …`);
    between cards only that card's test runs. Gates run once, at the end, in the background:

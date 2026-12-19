@@ -253,6 +253,11 @@ use `uvx copier copy`/`copier update`, Copier is no specward dependency.
   handoff.
 
 ## Later
+- "Approval is acceptance" (critical review 2026-12-19, one-way: R-TRACE-09): the agent writes the
+  lock in the plan PR (`specward accept` without the TTY refusal), the code owner's approval of the
+  lock diff is the acceptance. Interim since 2026-12-19: the human runs `accept`, the agent commits
+  the lock (DESIGN §5), so plan PRs merge with a green `check` and no bypass. Trigger: the human's
+  terminal step turns out to be a bottleneck in a pilot.
 - GuardedSleep (Rust workspace, Android Kotlin, web TS) adopts specward; needs its own migration
   plan (it already has `openspec/`).
 - `cloakrs` (Rust, MIT, `cloakrs-cli` 0.4.0) as a PII pre-commit hook in the agent repos, after
